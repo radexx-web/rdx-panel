@@ -772,7 +772,7 @@
         <span>Kilit Aç</span>
       </button>
 
-      <div class="lock-footer">Supabase bulut senkronizasyonu aktif</div>
+      <div class="lock-footer">Firebase bulut senkronizasyonu aktif</div>
     </div>
   </div>
 
@@ -824,7 +824,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span id="cloud-sync-badge" class="sync-badge"><i class="fa-solid fa-cloud"></i> Bulut hazırlanıyor...</span>
-          <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px; font-size:11px;" onclick="pullFromSupabase(true)" title="Buluttan şimdi çek">
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px; font-size:11px;" onclick="pullFromFirebase(true)" title="Buluttan şimdi çek">
             <i class="fa-solid fa-arrows-rotate"></i>
           </button>
         </div>
@@ -1264,14 +1264,24 @@
   </nav>
 
   <script>
-    // SUPABASE BULUT SENKRONİZASYONU
-    const SUPABASE_URL = 'https://darvoerihnrsvayblvei.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_FWS2k2qVD2X6jsLiiebHZw_t_dawFcV';
-    const SUPABASE_TABLE = 'rdx_panel_data';
-    const SUPABASE_ROW_ID = 'radexx-main';
+    // FIREBASE REALTIME DATABASE SENKRONİZASYONU
+    // Kendi Realtime Database URL'ini buraya yaz (sonunda / olmadan):
+    const FIREBASE_DB_URL = 'https://rdx-panel-acb56-default-rtdb.europe-west1.firebasedatabase.app';
+    const FIREBASE_NODE_PATH = 'rdxPanelData';
 
-    let supabaseSyncTimer = null;
+    let cloudSyncTimer = null;
     let isPullingCloud = false;
+
+    function isFirebaseConfigured() {
+      return typeof FIREBASE_DB_URL === 'string'
+        && FIREBASE_DB_URL.startsWith('https://')
+        && !FIREBASE_DB_URL.includes('SENIN-PROJE-ADIN');
+    }
+
+    function getFirebaseNodeUrl() {
+      const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, '');
+      return `${cleanBase}/${FIREBASE_NODE_PATH}.json`;
+    }
 
     function setCloudSyncBadge(state, text) {
       const el = document.getElementById('cloud-sync-badge');
@@ -1296,7 +1306,8 @@
         paymentSchedules,
         workoutChecks,
         customStudyBlocks,
-        studyChecks
+        studyChecks,
+        updatedAt: new Date().toISOString()
       };
     }
 
@@ -1361,68 +1372,55 @@
       }
     }
 
-    async function pushToSupabaseNow() {
-      setCloudSyncBadge('syncing', 'Buluta işleniyor...');
-      const endpoint = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`;
-      const body = [{
-        id: SUPABASE_ROW_ID,
-        payload: buildCloudPayload(),
-        updated_at: new Date().toISOString()
-      }];
-
+    async function pushToFirebaseNow() {
+      if (!isFirebaseConfigured()) {
+        setCloudSyncBadge('error', 'Firebase URL girilmedi (yerel aktif)');
+        return;
+      }
+      setCloudSyncBadge('syncing', 'Firebase\'e yazılıyor...');
       try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_PUBLISHABLE_KEY,
-            'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-            'Prefer': 'resolution=merge-duplicates,return=minimal'
-          },
-          body: JSON.stringify(body)
+        const res = await fetch(getFirebaseNodeUrl(), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildCloudPayload())
         });
-
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
         const nowTime = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         setCloudSyncBadge('synced', `Bulut güncel (${nowTime})`);
       } catch (_) {
-        setCloudSyncBadge('error', 'Bulut bağlantı hatası (yerel kayıtlı)');
+        setCloudSyncBadge('error', 'Firebase bağlantı hatası (yerel aktif)');
       }
     }
 
     function scheduleCloudSync() {
       if (isPullingCloud) return;
-      clearTimeout(supabaseSyncTimer);
+      clearTimeout(cloudSyncTimer);
       setCloudSyncBadge('syncing', 'Senkronize ediliyor...');
-      supabaseSyncTimer = setTimeout(() => {
-        pushToSupabaseNow();
+      cloudSyncTimer = setTimeout(() => {
+        pushToFirebaseNow();
       }, 350);
     }
 
-    async function pullFromSupabase(manual = false) {
+    async function pullFromFirebase(manual = false) {
+      if (!isFirebaseConfigured()) {
+        setCloudSyncBadge('error', 'Firebase URL girilmedi (yerel aktif)');
+        return;
+      }
       if (manual) setCloudSyncBadge('syncing', 'Buluttan çekiliyor...');
-      const endpoint = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=payload,updated_at`;
       try {
-        const res = await fetch(endpoint, {
-          method: 'GET',
-          headers: {
-            'apikey': SUPABASE_PUBLISHABLE_KEY,
-            'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
-          }
-        });
-
+        const res = await fetch(getFirebaseNodeUrl(), { method: 'GET' });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length > 0 && rows[0]?.payload) {
-          applyCloudPayload(rows[0].payload);
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          applyCloudPayload(data);
           const nowTime = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
           setCloudSyncBadge('synced', `Bulut güncel (${nowTime})`);
         } else {
-          await pushToSupabaseNow();
+          await pushToFirebaseNow();
         }
       } catch (_) {
         setCloudSyncBadge('error', 'Bulut çevrimdışı (yerel aktif)');
@@ -3219,7 +3217,7 @@
     renderCheckList('buy');
     renderPaymentSchedules();
     updateCalcScreen();
-    pullFromSupabase(false);
+    pullFromFirebase(false);
   </script>
 </body>
 </html>
