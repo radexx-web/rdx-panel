@@ -1,0 +1,3007 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RDX PANEL — Kişisel Komuta Merkezi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+              900: '#881337',
+            },
+            darkbg: '#0f172a',
+            cardbg: '#1e293b',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #161e2e;
+      --bg-input: #253248;
+      --accent: #f43f5e;
+      --accent-hover: #e11d48;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --border: #283548;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f43f5e;
+    }
+
+    /* Kilit Ekranı */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background-color: #090d16;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(244, 63, 94, 0.16), transparent 55%),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-card {
+      background: rgba(22, 30, 46, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 32px 28px;
+      border-radius: 18px;
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      text-align: center;
+      max-width: 370px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(244, 63, 94, 0.08);
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .lock-icon {
+      display: block;
+      font-size: 40px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .lock-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .lock-subtitle {
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .lock-card .pin-input {
+      display: block;
+      width: 100%;
+      height: 46px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 6px;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .lock-card .pin-input::placeholder {
+      color: #64748b;
+      letter-spacing: 4px;
+    }
+
+    .lock-card .pin-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
+    }
+
+    .lock-card .btn-lock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 46px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .lock-card .btn-lock:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .lock-card .btn-lock:active {
+      transform: scale(0.99);
+    }
+
+    .lock-footer {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* Ana Layout */
+    .app-container { display: flex; flex: 1; height: 100vh; overflow: hidden; }
+    .sidebar {
+      width: 272px;
+      height: 100vh;
+      flex-shrink: 0;
+      background: #0f172a;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text-main);
+    }
+    .brand i { color: var(--accent); }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px; cursor: pointer; color: var(--text-sub); font-weight: 500; transition: all 0.2s; border-left: 3px solid transparent; font-size: 14px; }
+    .nav-item:hover { background: var(--bg-card); color: var(--text-main); }
+    .nav-item.active { background: rgba(244, 63, 94, 0.12); color: #fff; border-left-color: var(--accent); }
+    .nav-item.active i { color: var(--accent); }
+
+    /* Listeler Altında Günün Sözü */
+    .sidebar-quote-card {
+      margin-top: 14px;
+      background: linear-gradient(155deg, rgba(244, 63, 94, 0.13), rgba(22, 30, 46, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-quote-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .quote-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+    }
+    .quote-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    .quote-author {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-style: italic;
+    }
+
+    .main-content { flex: 1; overflow-y: auto; padding: 20px 24px 96px; }
+
+    /* Üst Saat & Tarih Çubuğu */
+    .top-clock-bar {
+      max-width: 920px;
+      margin: 0 auto 18px;
+      background: rgba(22, 30, 46, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .clock-time-badge {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+
+    .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid var(--border); padding: 8px 0; justify-content: space-around; z-index: 100; }
+    .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--text-sub); cursor: pointer; flex: 1; }
+    .bottom-nav-item i { font-size: 16px; }
+    .bottom-nav-item.active { color: var(--accent); }
+
+    .module-section { display: none; max-width: 920px; margin: 0 auto; }
+    .module-section.active { display: block; }
+    .module-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .module-title { font-size: 24px; font-weight: 700; }
+
+    .card { background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border); padding: 20px; margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 14px; }
+    .form-control { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main); font-size: 15px; outline: none; }
+    .form-control:focus { border-color: var(--accent); }
+    textarea.form-control { resize: vertical; min-height: 100px; }
+    .btn { padding: 10px 18px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s; text-decoration: none; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-secondary { background: var(--bg-input); color: var(--text-main); }
+    .btn-secondary:hover { background: #31425e; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+
+    /* Üst Kartlar (Piyasalar & Finans) */
+    .market-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 12px; }
+    .finance-top-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .market-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 12px; text-align: center; cursor: pointer; transition: transform 0.2s, border-color 0.2s, background 0.2s; }
+    .market-card.static-card { cursor: default; }
+    .market-card.static-card:hover { transform: none; border-color: var(--border); }
+    .market-card.calendar-trigger-card { cursor: pointer; }
+    .market-card.calendar-trigger-card:hover,
+    .market-card.calendar-trigger-card.active-trigger { transform: translateY(-2px); border-color: var(--accent); background: rgba(244, 63, 94, 0.08); }
+    .market-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .market-card.selected { border-color: var(--accent); background: rgba(244, 63, 94, 0.08); }
+    .market-card h4 { font-size: 11px; color: var(--text-sub); margin-bottom: 6px; letter-spacing: 0.6px; text-transform: uppercase; }
+    .market-card .val { font-size: 19px; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .market-card .sub-val { font-size: 11px; color: var(--text-sub); margin-top: 4px; }
+    .market-status { font-size: 12px; color: var(--text-sub); margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    /* Takvim Görünümü */
+    .calendar-panel { display: none; margin-bottom: 20px; }
+    .calendar-panel.open { display: block; }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-day-cell {
+      min-height: 76px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .cal-day-cell:hover { border-color: var(--accent); }
+    .cal-day-cell.empty { background: transparent; border-color: transparent; cursor: default; min-height: 50px; }
+    .cal-day-cell.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.35); }
+    .cal-day-cell.selected-day { background: rgba(244, 63, 94, 0.12); border-color: var(--accent); }
+    .cal-day-num { font-size: 12px; font-weight: 700; color: var(--text-main); }
+    .cal-mini-row { font-size: 10px; line-height: 1.25; font-variant-numeric: tabular-nums; word-break: break-all; }
+    .cal-income-mini { color: #4ade80; font-weight: 600; }
+    .cal-expense-mini { color: #fb7185; font-weight: 600; }
+    .cal-day-detail {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Çevirici */
+    .converter-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1.3fr;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    .swap-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .swap-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .converter-result-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .converter-result-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Spor & Ders Modülleri */
+    .workout-days-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .day-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .day-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+    .day-pill.active {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .exercise-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .exercise-row:last-child { border-bottom: none; }
+    .exercise-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .exercise-main input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .exercise-title {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .exercise-title:hover {
+      color: var(--accent);
+    }
+    .exercise-scheme {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+    .study-time-pill {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .study-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 110px auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .video-guide-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    /* Kronometre */
+    .timer-display {
+      font-size: 48px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+    /* Yapılacaklar & Alınacaklar */
+    .lists-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-main);
+      flex: 1;
+      word-break: break-word;
+    }
+    .check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-done {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    /* Taksit & Gün Ödeme Takibi */
+    .payment-form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .payment-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .payment-item:last-child { border-bottom: none; }
+    .inline-rename-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .inline-rename-input {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13px;
+      min-width: 150px;
+      outline: none;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    .badge-urgent { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .badge-soon { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .badge-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .badge-done { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
+    /* Hesap Makinesi */
+    .calc-box { max-width: 360px; margin: 0 auto; }
+    .calc-screen {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-expr {
+      font-size: 12px;
+      color: var(--text-sub);
+      min-height: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .calc-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .calc-btn {
+      padding: 14px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .calc-btn:hover {
+      border-color: var(--accent);
+      background: #31425e;
+    }
+    .calc-btn.op {
+      color: var(--accent);
+    }
+    .calc-btn.eq {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .calc-btn.eq:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Liste Satırları */
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-meta { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+    .duration-badge {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 14px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .bottom-nav { display: flex; }
+      .main-content { padding: 14px 14px 90px; }
+      .market-grid { gap: 8px; }
+      .finance-top-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .market-card { padding: 12px 8px; }
+      .market-card .val { font-size: 16px; }
+      .cal-day-cell { min-height: 62px; padding: 4px; }
+      .cal-mini-row { font-size: 9px; }
+      .converter-row { grid-template-columns: 1fr; }
+      .swap-btn { width: 100%; height: 40px; }
+      .timer-display { font-size: 36px; }
+      .lists-grid { grid-template-columns: 1fr; }
+      .payment-form-grid { grid-template-columns: 1fr 1fr; }
+      .study-form-row { grid-template-columns: 1fr; }
+      .calc-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kilit Ekranı -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-badge"><i class="fa-solid fa-terminal"></i> RDX SYSTEM</div>
+      <i class="fa-solid fa-user-shield lock-icon"></i>
+      <h2 class="lock-title">RDX Giriş</h2>
+      <p class="lock-subtitle">Kişisel komuta merkezini açmak için şifreni gir.</p>
+
+      <input
+        type="password"
+        id="pin-input"
+        class="pin-input"
+        placeholder="••••"
+        maxlength="8"
+        autocomplete="off"
+        onkeydown="if(event.key==='Enter') checkPin()"
+      >
+
+      <button type="button" class="btn-lock" onclick="checkPin()">
+        <i class="fa-solid fa-unlock-keyhole"></i>
+        <span>Kilit Aç</span>
+      </button>
+
+      <div class="lock-footer">Yerel oturum kilidi aktif</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Masaüstü Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>RDX PANEL</span>
+        </div>
+        <ul class="nav-list">
+          <li class="nav-item active" onclick="switchTab('diary')"><i class="fa-solid fa-book"></i> Günlük</li>
+          <li class="nav-item" onclick="switchTab('markets')"><i class="fa-solid fa-chart-line"></i> Piyasalar</li>
+          <li class="nav-item" onclick="switchTab('fitness')"><i class="fa-solid fa-dumbbell"></i> Spor</li>
+          <li class="nav-item" onclick="switchTab('study')"><i class="fa-solid fa-graduation-cap"></i> Ders</li>
+          <li class="nav-item" onclick="switchTab('timer')"><i class="fa-solid fa-stopwatch"></i> Kronometre</li>
+          <li class="nav-item" onclick="switchTab('finance')"><i class="fa-solid fa-wallet"></i> Harcamalar</li>
+          <li class="nav-item" onclick="switchTab('lists')"><i class="fa-solid fa-calendar-check"></i> Listeler</li>
+        </ul>
+
+        <!-- Listeler Menüsünün Hemen Altında Günün Sözü -->
+        <div class="sidebar-quote-card">
+          <div class="sidebar-quote-header">
+            <span class="quote-label"><i class="fa-solid fa-quote-left" style="margin-right:4px;"></i> Günün Sözü</span>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px; font-size:11px;" onclick="cycleDailyQuote()" title="Söz değiştir">
+              <i class="fa-solid fa-shuffle"></i>
+            </button>
+          </div>
+          <div class="quote-text" id="daily-quote-text">...</div>
+          <div class="quote-author" id="daily-quote-author"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- ÜST SAAT & TARİH ÇUBUĞU -->
+      <div class="top-clock-bar">
+        <div class="clock-pill">
+          <i class="fa-regular fa-calendar" style="color: var(--accent);"></i>
+          <span id="top-date-text">—</span>
+        </div>
+        <div class="clock-pill">
+          <i class="fa-regular fa-clock" style="color: var(--accent);"></i>
+          <span class="clock-time-badge" id="top-clock-text">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- GÜNLÜK MODÜLÜ -->
+      <section id="module-diary" class="module-section active">
+        <h1 class="module-title">Kişisel Günlük</h1>
+
+        <div class="card">
+          <h3 id="diary-form-title" style="margin-bottom: 14px; font-weight: 600;">Yeni Not Ekle</h3>
+          <input type="hidden" id="edit-diary-id">
+          <div class="form-group">
+            <label>Başlık</label>
+            <input type="text" id="diary-title" class="form-control" placeholder="Bugün neler oldu?">
+          </div>
+          <div class="form-group">
+            <label>İçerik</label>
+            <textarea id="diary-content" class="form-control" placeholder="Düşüncelerini yaz..."></textarea>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn" onclick="saveDiary()"><i class="fa-solid fa-floppy-disk"></i> Kaydet</button>
+            <button id="cancel-edit-btn" class="btn btn-secondary" style="display:none;" onclick="resetDiaryForm()">İptal</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="diary-search" class="form-control" placeholder="Günlüklerde ara..." oninput="renderDiaries()">
+        </div>
+        <div id="diary-list"></div>
+      </section>
+
+      <!-- PİYASALAR MODÜLÜ -->
+      <section id="module-markets" class="module-section">
+        <div class="module-header">
+          <h1 class="module-title" style="margin-bottom:0;">Piyasalar</h1>
+          <button class="btn btn-secondary" onclick="fetchLiveRates(true)"><i class="fa-solid fa-rotate"></i> Yenile</button>
+        </div>
+
+        <!-- Üst 3 Kart: Dolar, Euro, Gram Altın (GA) -->
+        <div class="market-grid">
+          <div class="market-card selected" id="card-usd" onclick="selectMarketCard('FX_IDC:USDTRY', 'card-usd')">
+            <h4>DOLAR</h4>
+            <div class="val" id="rate-usd">...</div>
+          </div>
+          <div class="market-card" id="card-eur" onclick="selectMarketCard('FX_IDC:EURTRY', 'card-eur')">
+            <h4>EURO</h4>
+            <div class="val" id="rate-eur">...</div>
+          </div>
+          <div class="market-card" id="card-gold" onclick="selectMarketCard('OANDA:XAUUSD', 'card-gold')">
+            <h4>GRAM ALTIN</h4>
+            <div class="val" id="rate-gold">...</div>
+          </div>
+        </div>
+
+        <div class="market-status">
+          <span id="rates-status">Kur verileri yükleniyor...</span>
+          <span>Grafik gizliyken kartlara tıklayınca kendi kendine açılmaz.</span>
+        </div>
+
+        <!-- Kur & Altın Çevirici -->
+        <div class="card">
+          <h3 style="margin-bottom: 14px; font-weight: 600;"><i class="fa-solid fa-calculator" style="color: var(--accent); margin-right: 6px;"></i> Kur & Altın Çevirici</h3>
+
+          <div class="converter-row">
+            <div>
+              <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:13px;">Miktar</label>
+              <input type="number" step="any" id="conv-amount" class="form-control" value="3" oninput="calculateConversion()">
+            </div>
+
+            <div>
+              <button type="button" class="swap-btn" title="Birimleri Ters Çevir" onclick="swapConverterUnits()">
+                <i class="fa-solid fa-right-left"></i>
+              </button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:13px;">Kaynak Birim</label>
+                <select id="conv-from" class="form-control" onchange="calculateConversion()">
+                  <option value="GA" selected>Gram Altın (GA)</option>
+                  <option value="C">Çeyrek Altın</option>
+                  <option value="Y">Yarım Altın</option>
+                  <option value="T">Tam Altın</option>
+                  <option value="CMR">Cumhuriyet Altını</option>
+                  <option value="USD">Dolar (USD)</option>
+                  <option value="EUR">Euro (EUR)</option>
+                  <option value="TRY">Türk Lirası (TRY)</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:13px;">Hedef Birim</label>
+                <select id="conv-to" class="form-control" onchange="calculateConversion()">
+                  <option value="TRY" selected>Türk Lirası (TRY)</option>
+                  <option value="USD">Dolar (USD)</option>
+                  <option value="EUR">Euro (EUR)</option>
+                  <option value="GA">Gram Altın (GA)</option>
+                  <option value="C">Çeyrek Altın</option>
+                  <option value="Y">Yarım Altın</option>
+                  <option value="T">Tam Altın</option>
+                  <option value="CMR">Cumhuriyet Altını</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="converter-result-box">
+            <div>
+              <div style="font-size: 12px; color: var(--text-sub);" id="conv-formula-info">3 Gram Altın karşılığı</div>
+              <div class="converter-result-val" id="conv-result">—</div>
+            </div>
+            <div style="font-size: 12px; color: var(--text-sub);" id="conv-unit-rate">Birim değeri bekleniyor...</div>
+          </div>
+        </div>
+
+        <!-- Grafik Başlık & Aç/Kapat Butonu -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="font-weight: 600; font-size: 16px;"><i class="fa-solid fa-chart-area" style="color: var(--accent); margin-right: 6px;"></i> Canlı Grafik</h3>
+          <button id="toggle-chart-btn" class="btn btn-secondary" onclick="toggleChartContainer()"><i class="fa-solid fa-eye"></i> Grafiği Göster</button>
+        </div>
+
+        <!-- Grafik Alanı (Gizlenebilir) -->
+        <div id="chart-card" class="card" style="height: 440px; padding: 0; overflow: hidden; margin-bottom: 20px; display: none;">
+          <iframe id="tradingview-widget"
+            src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=FX_IDC%3AUSDTRY&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=1e293b&studies=%5B%5D&theme=dark&style=1&timezone=Europe%2FIstanbul&withdateranges=1"
+            style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+      </section>
+
+      <!-- SPOR MODÜLÜ -->
+      <section id="module-fitness" class="module-section">
+        <div class="module-header">
+          <h1 class="module-title" style="margin-bottom:0;">Spor Antrenmanı</h1>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearCurrentDayWorkoutChecks()">Günlük İşaretleri Temizle</button>
+        </div>
+
+        <div class="workout-days-bar" id="workout-days-bar"></div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <div>
+              <h3 id="workout-day-title" style="font-size:18px; font-weight:700;"></h3>
+              <p id="workout-day-subtitle" style="font-size:13px; color:var(--text-sub); margin-top:2px;"></p>
+            </div>
+            <span id="workout-day-progress" style="font-size:13px; font-weight:600; color:var(--accent);"></span>
+          </div>
+          <div id="workout-exercise-list"></div>
+        </div>
+
+        <div class="card" id="exercise-video-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <h3 style="font-weight:700; font-size:16px;"><i class="fa-brands fa-youtube" style="color:var(--accent); margin-right:6px;"></i> Hareket Video Rehberi</h3>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeExerciseVideoPanel()">Kapat</button>
+          </div>
+          <div class="video-guide-box">
+            <div id="video-panel-name" style="font-weight:700; font-size:16px; margin-bottom:6px;"></div>
+            <div id="video-panel-scheme" style="font-size:13px; color:var(--accent); margin-bottom:8px;"></div>
+            <p id="video-panel-tip" style="font-size:14px; color:var(--text-sub); margin-bottom:14px; line-height:1.5;"></p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a id="video-panel-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+                <i class="fa-solid fa-play"></i> YouTube'da Videoyu Aç
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DERS MODÜLÜ (YKS 2027 SIFIRDAN DÜZEN) -->
+      <section id="module-study" class="module-section">
+        <div class="module-header">
+          <h1 class="module-title" style="margin-bottom:0;">YKS 2027 Ders Programı</h1>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearCurrentStudyDayChecks()">Günün Tiklerini Temizle</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div style="font-weight:700; font-size:15px; margin-bottom:6px;"><i class="fa-solid fa-seedling" style="color:var(--accent); margin-right:6px;"></i> Sıfırdan Başlayanlar İçin Altın Kural</div>
+          <p style="font-size:13px; color:var(--text-sub); line-height:1.55;">
+            Daha önce düzenli çalışmadıysan ilk hafta hedefi "5 saat oturmak" değil, <strong>her gün masaya oturma alışkanlığı</strong> kurmaktır.
+            Blokları 45–60 dakika tut, araya 10 dakika mola koy. Zorlandığın konuda takılıp bırakmak yerine kısa video/özetle ana fikri kapıp geç.
+          </p>
+        </div>
+
+        <div class="workout-days-bar" id="study-days-bar"></div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <div>
+              <h3 id="study-day-title" style="font-size:18px; font-weight:700;"></h3>
+              <p id="study-day-subtitle" style="font-size:13px; color:var(--text-sub); margin-top:2px;"></p>
+            </div>
+            <div style="text-align:right;">
+              <div id="study-day-total" style="font-size:14px; font-weight:700; color:var(--accent);"></div>
+              <div id="study-day-progress" style="font-size:12px; color:var(--text-sub); margin-top:2px;"></div>
+            </div>
+          </div>
+
+          <div id="study-block-list"></div>
+
+          <div style="border-top:1px solid var(--border); margin-top:14px; padding-top:14px;">
+            <div style="font-size:13px; font-weight:600; margin-bottom:8px; color:var(--text-main);">Bu Güne Kendi Ders / Süre Bloğunu Ekle</div>
+            <div class="study-form-row">
+              <input type="text" id="custom-study-subject" class="form-control" placeholder="Ders (Örn: TYT Matematik)">
+              <input type="text" id="custom-study-topic" class="form-control" placeholder="Ne çalışacağım? (Örn: Temel Kavramlar konu + 20 soru)">
+              <input type="number" min="5" max="300" id="custom-study-minutes" class="form-control" value="45" placeholder="Dk">
+              <button type="button" class="btn btn-sm" onclick="addCustomStudyBlock()"><i class="fa-solid fa-plus"></i> Ekle</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KRONOMETRE MODÜLÜ -->
+      <section id="module-timer" class="module-section">
+        <h1 class="module-title">Kronometre</h1>
+        <div class="card">
+          <div class="form-group">
+            <label>Çalışma / Seans Notu</label>
+            <input type="text" id="timer-note" class="form-control" placeholder="Örn: TYT Türkçe paragraf, ders tekrarı...">
+          </div>
+          <div class="timer-display" id="timer-display">00:00:00</div>
+          <div class="timer-controls">
+            <button class="btn" onclick="startStopwatch()"><i class="fa-solid fa-play"></i> Başlat</button>
+            <button class="btn btn-secondary" onclick="pauseStopwatch()"><i class="fa-solid fa-pause"></i> Duraklat</button>
+            <button class="btn btn-success" onclick="finishAndSaveStopwatch()"><i class="fa-solid fa-flag-checkered"></i> Bitir ve Kaydet</button>
+            <button class="btn btn-secondary" onclick="resetStopwatch()"><i class="fa-solid fa-rotate-left"></i> Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 12px; font-weight: 600;">Tamamlanan Seans Kayıtları</h3>
+          <div id="timer-logs"></div>
+        </div>
+      </section>
+
+      <!-- GELİR & HARCAMA MODÜLÜ -->
+      <section id="module-finance" class="module-section">
+        <h1 class="module-title">Gelir & Harcamalar</h1>
+
+        <!-- Üst Kartlar: Bugünkü Harcama, Bugünkü Gelir, Bu Ayki Harcama, Takvim Kartı -->
+        <div class="finance-top-grid">
+          <div class="market-card static-card">
+            <h4>BUGÜNKÜ HARCAMA</h4>
+            <div class="val" id="expense-day-total" style="color:#fb7185;">₺0,00</div>
+            <div class="sub-val" id="income-day-sub">Gelir: ₺0,00</div>
+          </div>
+          <div class="market-card static-card">
+            <h4>BUGÜNKÜ GELİR</h4>
+            <div class="val" id="income-day-total" style="color:#4ade80;">₺0,00</div>
+            <div class="sub-val" id="month-income-sub">Ay Gelir: ₺0,00</div>
+          </div>
+          <div class="market-card static-card">
+            <h4>BU AYKİ HARCAMA</h4>
+            <div class="val" id="expense-month-total">₺0,00</div>
+            <div class="sub-val" id="month-net-sub">Net: ₺0,00</div>
+          </div>
+          <div class="market-card calendar-trigger-card" id="calendar-trigger-card" onclick="toggleFinanceCalendar()">
+            <h4><i class="fa-regular fa-calendar-days" style="color:var(--accent); margin-right:4px;"></i> TAKVİM</h4>
+            <div class="val" style="font-size:15px; color:var(--accent);" id="calendar-card-status">Takvimi Aç</div>
+            <div class="sub-val">Günlük gelir & harcama</div>
+          </div>
+        </div>
+
+        <!-- Tıklayınca Açılan Günlük Gelir/Harcama Takvimi -->
+        <div class="card calendar-panel" id="finance-calendar-panel">
+          <div class="calendar-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="changeCalendarMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+              <h3 id="calendar-month-title" style="font-weight:700; font-size:16px;">—</h3>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="changeCalendarMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleFinanceCalendar()">Kapat</button>
+          </div>
+
+          <div class="calendar-weekdays">
+            <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+          </div>
+          <div class="calendar-grid" id="finance-calendar-grid"></div>
+
+          <div class="cal-day-detail" id="finance-calendar-day-detail"></div>
+        </div>
+
+        <!-- Harcama / Gelir Ekleme Formu -->
+        <div class="card">
+          <h3 style="margin-bottom: 14px; font-weight: 600;">Gelir veya Harcama Ekle</h3>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <select id="finance-type" class="form-control" style="flex: 0.9; min-width: 125px;">
+              <option value="expense" selected>Harcama (-)</option>
+              <option value="income">Gelir (+)</option>
+            </select>
+            <input type="text" id="expense-note" class="form-control" placeholder="Açıklama / Not (Örn: Maaş, yemek...)" style="flex: 2; min-width: 170px;" onkeydown="if(event.key==='Enter') addExpense()">
+            <input type="number" step="any" id="expense-amount" class="form-control" placeholder="Tutar (₺)" style="flex: 1; min-width: 120px;" onkeydown="if(event.key==='Enter') addExpense()">
+            <input type="date" id="finance-date" class="form-control" style="flex: 1; min-width: 140px;">
+            <button class="btn" onclick="addExpense()"><i class="fa-solid fa-plus"></i> Ekle</button>
+          </div>
+        </div>
+
+        <!-- Gelir & Harcama Geçmişi -->
+        <div class="card">
+          <h3 style="margin-bottom: 12px; font-weight: 600;">Gelir & Harcama Kayıtları</h3>
+          <div id="expense-list"></div>
+        </div>
+
+        <!-- Hesap Makinesi -->
+        <div class="card">
+          <h3 style="margin-bottom: 14px; font-weight: 600;"><i class="fa-solid fa-calculator" style="color: var(--accent); margin-right: 6px;"></i> Hesap Makinesi</h3>
+          <div class="calc-box">
+            <div class="calc-screen">
+              <div class="calc-expr" id="calc-expr"></div>
+              <div class="calc-val" id="calc-val">0</div>
+            </div>
+            <div class="calc-grid">
+              <button type="button" class="calc-btn op" onclick="calcClear()">C</button>
+              <button type="button" class="calc-btn op" onclick="calcBackspace()"><i class="fa-solid fa-delete-left"></i></button>
+              <button type="button" class="calc-btn op" onclick="calcAppend('%')">%</button>
+              <button type="button" class="calc-btn op" onclick="calcAppend('/')">÷</button>
+
+              <button type="button" class="calc-btn" onclick="calcAppend('7')">7</button>
+              <button type="button" class="calc-btn" onclick="calcAppend('8')">8</button>
+              <button type="button" class="calc-btn" onclick="calcAppend('9')">9</button>
+              <button type="button" class="calc-btn op" onclick="calcAppend('*')">×</button>
+
+              <button type="button" class="calc-btn" onclick="calcAppend('4')">4</button>
+              <button type="button" class="calc-btn" onclick="calcAppend('5')">5</button>
+              <button type="button" class="calc-btn" onclick="calcAppend('6')">6</button>
+              <button type="button" class="calc-btn op" onclick="calcAppend('-')">−</button>
+
+              <button type="button" class="calc-btn" onclick="calcAppend('1')">1</button>
+              <button type="button" class="calc-btn" onclick="calcAppend('2')">2</button>
+              <button type="button" class="calc-btn" onclick="calcAppend('3')">3</button>
+              <button type="button" class="calc-btn op" onclick="calcAppend('+')">+</button>
+
+              <button type="button" class="calc-btn" style="grid-column: span 2;" onclick="calcAppend('0')">0</button>
+              <button type="button" class="calc-btn" onclick="calcAppend('.')">.</button>
+              <button type="button" class="calc-btn eq" onclick="calcEvaluate()">=</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LİSTELER & ÖDEME TAKİBİ MODÜLÜ -->
+      <section id="module-lists" class="module-section">
+        <div class="module-header">
+          <h1 class="module-title" style="margin-bottom:0;">Listeler & Ödeme Takibi</h1>
+          <button type="button" class="btn btn-secondary" onclick="renderPaymentSchedules()"><i class="fa-solid fa-rotate"></i> Tarihleri Güncelle</button>
+        </div>
+
+        <!-- Yapılacaklar & Alınacaklar Listeleri -->
+        <div class="lists-grid">
+          <div class="card" style="margin-bottom: 0;">
+            <h3 style="margin-bottom: 12px; font-weight: 600;"><i class="fa-solid fa-list-check" style="color: var(--accent); margin-right: 6px;"></i> Yapılacaklar Listesi</h3>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+              <input type="text" id="todo-input" class="form-control" placeholder="Yapılacak iş ekle..." onkeydown="if(event.key==='Enter') addCheckItem('todo')">
+              <button type="button" class="btn" onclick="addCheckItem('todo')"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div id="todo-list"></div>
+          </div>
+
+          <div class="card" style="margin-bottom: 0;">
+            <h3 style="margin-bottom: 12px; font-weight: 600;"><i class="fa-solid fa-cart-shopping" style="color: var(--accent); margin-right: 6px;"></i> Alınacaklar Listesi</h3>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+              <input type="text" id="buy-input" class="form-control" placeholder="Alınacak ürün ekle..." onkeydown="if(event.key==='Enter') addCheckItem('buy')">
+              <button type="button" class="btn" onclick="addCheckItem('buy')"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div id="buy-list"></div>
+          </div>
+        </div>
+
+        <!-- Taksit & Gün Ödemeleri Ekleme -->
+        <div class="card">
+          <h3 style="margin-bottom: 14px; font-weight: 600;"><i class="fa-solid fa-credit-card" style="color: var(--accent); margin-right: 6px;"></i> Taksit veya Gün Ödemesi Ekle</h3>
+
+          <div class="payment-form-grid">
+            <div>
+              <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:12px;">Ödeme Adı</label>
+              <input type="text" id="pay-title" class="form-control" placeholder="Örn: Ekipman / İnternet">
+            </div>
+
+            <div>
+              <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:12px;">Taksit / Gün Tutarı (₺)</label>
+              <input type="number" step="any" id="pay-amount" class="form-control" placeholder="1250">
+            </div>
+
+            <div>
+              <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:12px;">Ödeme Tipi</label>
+              <select id="pay-mode" class="form-control" onchange="togglePaymentModeFields()">
+                <option value="installment" selected>Taksitli Ödeme</option>
+                <option value="monthly_day">Her Ay Belirli Gün</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:12px;">İlk Ödeme Tarihi</label>
+              <input type="date" id="pay-start-date" class="form-control">
+            </div>
+          </div>
+
+          <div id="installment-extra-fields" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;">
+            <div>
+              <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:12px;">Toplam Taksit Sayısı</label>
+              <input type="number" min="1" max="120" id="pay-total-inst" class="form-control" value="6">
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:12px;">Şu An Kaçıncı Taksit? (Ödenmiş Sayısı)</label>
+              <input type="number" min="0" max="120" id="pay-paid-inst" class="form-control" value="0" placeholder="0 = 1. taksit sırada">
+            </div>
+          </div>
+
+          <div id="monthly-day-extra-fields" style="display: none; margin-bottom: 14px;">
+            <label style="display:block; margin-bottom:6px; color:var(--text-sub); font-size:12px;">Her Ayın Kaçıncı Günü? (1 - 31)</label>
+            <input type="number" min="1" max="31" id="pay-month-day" class="form-control" value="15" style="max-width: 220px;">
+          </div>
+
+          <button type="button" class="btn" onclick="addPaymentSchedule()"><i class="fa-solid fa-plus"></i> Ödeme Planına Ekle</button>
+        </div>
+
+        <!-- Canlı Ödeme Takip Listesi -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+            <h3 style="font-weight: 600;">Canlı Taksit & Ödeme Zamanları</h3>
+            <span id="payment-live-summary" style="font-size: 12px; color: var(--text-sub);">Aktif planlar hesaplanıyor...</span>
+          </div>
+          <div id="payment-list"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobil Alt Menü -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-item active" onclick="switchTab('diary')"><i class="fa-solid fa-book"></i><span>Günlük</span></div>
+    <div class="bottom-nav-item" onclick="switchTab('markets')"><i class="fa-solid fa-chart-line"></i><span>Piyasalar</span></div>
+    <div class="bottom-nav-item" onclick="switchTab('fitness')"><i class="fa-solid fa-dumbbell"></i><span>Spor</span></div>
+    <div class="bottom-nav-item" onclick="switchTab('study')"><i class="fa-solid fa-graduation-cap"></i><span>Ders</span></div>
+    <div class="bottom-nav-item" onclick="switchTab('timer')"><i class="fa-solid fa-stopwatch"></i><span>Sayaç</span></div>
+    <div class="bottom-nav-item" onclick="switchTab('finance')"><i class="fa-solid fa-wallet"></i><span>Harcama</span></div>
+    <div class="bottom-nav-item" onclick="switchTab('lists')"><i class="fa-solid fa-calendar-check"></i><span>Listeler</span></div>
+  </nav>
+
+  <script>
+    // Eski redx_ anahtarlarını rdx_ anahtarlarına taşıma
+    (function migrateStorageKeys() {
+      const pairs = [
+        ['redx_pin', 'rdx_pin'],
+        ['redx_diaries', 'rdx_diaries'],
+        ['redx_expenses', 'rdx_expenses'],
+        ['redx_timer_logs_v2', 'rdx_timer_logs_v2'],
+        ['redx_todos', 'rdx_todos'],
+        ['redx_buys', 'rdx_buys'],
+        ['redx_payment_schedules_v1', 'rdx_payment_schedules_v1'],
+        ['redx_workout_checks_v1', 'rdx_workout_checks_v1'],
+        ['redx_custom_study_blocks_v1', 'rdx_custom_study_blocks_v1'],
+        ['redx_study_checks_v1', 'rdx_study_checks_v1'],
+        ['redx_cached_rates_v5', 'rdx_cached_rates_v5']
+      ];
+      pairs.forEach(([oldKey, newKey]) => {
+        if (localStorage.getItem(oldKey) && !localStorage.getItem(newKey)) {
+          localStorage.setItem(newKey, localStorage.getItem(oldKey));
+        }
+      });
+    })();
+
+    // Üst Saat & Tarih Güncelleme
+    function updateTopClockAndDate() {
+      const now = new Date();
+      const dateEl = document.getElementById('top-date-text');
+      const clockEl = document.getElementById('top-clock-text');
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('tr-TR', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          weekday: 'long'
+        });
+      }
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString('tr-TR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+    }
+    updateTopClockAndDate();
+    setInterval(updateTopClockAndDate, 1000);
+
+    // Şifre Girişi
+    let storedPin = localStorage.getItem('rdx_pin') || '1234';
+    function checkPin() {
+      const input = document.getElementById('pin-input');
+      if (input.value === storedPin) {
+        document.getElementById('lock-screen').style.display = 'none';
+      } else {
+        alert('Hatalı Şifre!');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    // Sekme Değiştirme
+    const tabOrder = ['diary', 'markets', 'fitness', 'study', 'timer', 'finance', 'lists'];
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.module-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.bottom-nav-item').forEach(el => el.classList.remove('active'));
+
+      const targetSection = document.getElementById(`module-${tabName}`);
+      if (targetSection) targetSection.classList.add('active');
+
+      const navIndex = tabOrder.indexOf(tabName);
+      if (navIndex !== -1) {
+        document.querySelectorAll('.nav-item')[navIndex]?.classList.add('active');
+        document.querySelectorAll('.bottom-nav-item')[navIndex]?.classList.add('active');
+      }
+      if (tabName === 'markets') {
+        fetchLiveRates(false);
+      }
+      if (tabName === 'fitness') {
+        renderWorkoutDays();
+        renderWorkoutDayDetail();
+      }
+      if (tabName === 'study') {
+        renderStudyDays();
+        renderStudyDayDetail();
+      }
+      if (tabName === 'finance') {
+        renderExpenses();
+      }
+      if (tabName === 'lists') {
+        renderCheckList('todo');
+        renderCheckList('buy');
+        renderPaymentSchedules();
+      }
+    }
+
+    // GÜNÜN SÖZÜ (Yazarlar, Filozoflar, Âlimler, Eski Profesörler & Türk Düşünürler)
+    const dailyQuotes = [
+      { text: 'Büyük sıçramalar değil, her gün tekrarlanan küçük adımlar düzen kurar.', author: 'RDX Odak' },
+      { text: 'Dün akıllıydım, dünyayı değiştirmek istedim; bugün bilgeyim, kendimi değiştiriyorum.', author: 'Mevlana Celaleddin Rumi' },
+      { text: 'Kendini bilmek, bütün bilgilerin başlangıcıdır.', author: 'Sokrates' },
+      { text: 'Ne olup bittiğini değiştiremeyebilirsin ama olup bitene nasıl tepki vereceğini seçebilirsin.', author: 'Epiktetos' },
+      { text: 'Zamanımızın çoğunu boşa harcamıyoruz; biz zamanı boşa harcıyoruz.', author: 'Seneca' },
+      { text: 'İnsanın başına gelenler değil, onları nasıl karşıladığı ruhunu şekillendirir.', author: 'Marcus Aurelius' },
+      { text: 'Cehaletle mücadelenin yolu okumaktan, düşünmekten ve sorgulamaktan geçer.', author: 'Farabi' },
+      { text: 'İlim, kendini bilmektir; sen kendini bilmezsen okuduğun bir hiçtir.', author: 'Yunus Emre' },
+      { text: 'İnsan, emek verdiği ve sabırla sürdürdüğü işin sahibidir.', author: 'Sabahattin Ali' },
+      { text: 'Bugün yapabileceğin küçük bir gayret, yarınki pişmanlığın önüne geçer.', author: 'Oğuz Atay' },
+      { text: 'Tarihini ve kökünü bilmeyen, bugünü anlamlandıramaz.', author: 'Prof. Dr. Halil İnalcık' },
+      { text: 'Okumak insanı büyütür; ama okuduğunu hayata geçirmek olgunlaştırır.', author: 'Prof. Dr. İlber Ortaylı' },
+      { text: 'Başarı, imkânsız görünen yerde bile pes etmeyen inatçı çalışkanlıktadır.', author: 'Prof. Dr. Aziz Sancar' },
+      { text: 'Disiplin, özgürlüğün düşmanı değil; insanı kendi iradesinin efendisi yapan yoldur.', author: 'Friedrich Nietzsche' },
+      { text: 'Bir şeyi gerçekten anlamak istiyorsan, onu en sade biçimde anlatabilmelisin.', author: 'Albert Einstein' },
+      { text: 'Kader, gayrete âşıktır; tedbiri bırakıp tevekkül etmek eksikliktir.', author: 'İmam Gazali' },
+      { text: 'En uzun yolculuklar bile tek bir adımla başlar.', author: 'Lao Tzu' },
+      { text: 'Söz gümüşse sükût altındır; ama vaktinde söylenen hakikat her ikisinden de değerlidir.', author: 'İbn-i Sina' },
+      { text: 'Kendine verdiğin sözü tutmak, özgüvenin en sağlam temelidir.', author: 'RDX Odak' },
+      { text: 'Akıl, insanın karanlıkta yanan en güvenilir kandilidir.', author: 'İbn Haldun' }
+    ];
+
+    let activeQuoteIndex = (() => {
+      const now = new Date();
+      const daySeed = now.getFullYear() * 1000 + Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      return daySeed % dailyQuotes.length;
+    })();
+
+    function renderDailyQuote() {
+      const textEl = document.getElementById('daily-quote-text');
+      const authorEl = document.getElementById('daily-quote-author');
+      const item = dailyQuotes[activeQuoteIndex] || dailyQuotes[0];
+      if (textEl) textEl.textContent = `“${item.text}”`;
+      if (authorEl) authorEl.textContent = `— ${item.author}`;
+    }
+
+    function cycleDailyQuote() {
+      activeQuoteIndex = (activeQuoteIndex + 1) % dailyQuotes.length;
+      renderDailyQuote();
+    }
+
+    // YKS 2027 DERS PROGRAMI (SIFIRDAN BAŞLAYANLAR İÇİN)
+    const defaultStudySchedule = [
+      {
+        id: 'mon',
+        shortLabel: 'Pzt',
+        title: 'Pazartesi — Türkçe & Temel Matematik Başlangıcı',
+        subtitle: 'Toplam hedef: 105 dk (2 blok) · Sıfırdan ritim kurma günü',
+        blocks: [
+          { id: 'st-mon-1', subject: 'TYT Türkçe', task: 'Sözcükte Anlam / Cümlede Anlam kısa video + 15 soru', minutes: 45 },
+          { id: 'st-mon-2', subject: 'TYT Matematik', task: 'Sayı Basamakları / Temel Kavramlar sıfırdan anlatım + 15 kolay-orta soru', minutes: 60 }
+        ]
+      },
+      {
+        id: 'tue',
+        shortLabel: 'Sal',
+        title: 'Salı — Paragraf & Matematik Tekrar',
+        subtitle: 'Toplam hedef: 105 dk (2 blok) · Okuma hızı ve işlem pratiği',
+        blocks: [
+          { id: 'st-tue-1', subject: 'TYT Türkçe (Paragraf)', task: 'Süre tutmadan anlaşılır okuyarak 15 paragraf sorusu çöz ve yanlışlarını incele', minutes: 45 },
+          { id: 'st-tue-2', subject: 'TYT Matematik', task: 'Dünkü konunun kısa tekrarı + 20 temel soru çözümü', minutes: 60 }
+        ]
+      },
+      {
+        id: 'wed',
+        shortLabel: 'Çar',
+        title: 'Çarşamba — Sosyal Bilimler & Hafif Matematik',
+        subtitle: 'Toplam hedef: 90 dk (2 blok) · Sözel temeli yormadan oturtma',
+        blocks: [
+          { id: 'st-wed-1', subject: 'TYT Sosyal (Tarih / Coğrafya)', task: 'İlk üniteden kısa konu özeti çıkar + 15 soru çöz', minutes: 45 },
+          { id: 'st-wed-2', subject: 'TYT Matematik', task: 'Rasyonel Sayılar veya Üslü Sayılar sıfırdan giriş + 15 soru', minutes: 45 }
+        ]
+      },
+      {
+        id: 'thu',
+        shortLabel: 'Per',
+        title: 'Perşembe — Paragraf & Fen Başlangıcı',
+        subtitle: 'Toplam hedef: 105 dk (2 blok) · Fen korkusunu yenme günü',
+        blocks: [
+          { id: 'st-thu-1', subject: 'TYT Türkçe (Paragraf)', task: '15–20 paragraf sorusu + yeni kelime/ifade notu', minutes: 45 },
+          { id: 'st-thu-2', subject: 'TYT Fen (Fizik / Biyoloji)', task: 'Fizik Bilimine Giriş veya Canlıların Temel Bileşenleri temel anlatım + 15 soru', minutes: 60 }
+        ]
+      },
+      {
+        id: 'fri',
+        shortLabel: 'Cum',
+        title: 'Cuma — Matematik & Dil Bilgisi / Sosyal',
+        subtitle: 'Toplam hedef: 105 dk (2 blok) · Hafta sonuna temiz geçiş',
+        blocks: [
+          { id: 'st-fri-1', subject: 'TYT Matematik', task: 'Köklü Sayılar veya Denklem Kurma giriş + 20 soru', minutes: 60 },
+          { id: 'st-fri-2', subject: 'TYT Sosyal (Felsefe / Din)', task: 'Kavram özeti + 15 soru çözümü', minutes: 45 }
+        ]
+      },
+      {
+        id: 'sat',
+        shortLabel: 'Cmt',
+        title: 'Cumartesi — Haftalık Tekrar & Mini Deneme/Test',
+        subtitle: 'Toplam hedef: 120 dk (2 blok) · Haftanın tüm eksiklerini toparlama',
+        blocks: [
+          { id: 'st-sat-1', subject: 'Haftalık Genel Tekrar', task: 'Hafta içi çalışılan Türkçe + Matematik konularının özet ve soru tekrarı', minutes: 60 },
+          { id: 'st-sat-2', subject: 'Yanlış Defteri & Paragraf', task: 'Hafta boyunca yanlış yapılan soruları tekrar çöz + 15 paragraf', minutes: 60 }
+        ]
+      },
+      {
+        id: 'sun',
+        shortLabel: 'Paz',
+        title: 'Pazar — Hafif Tekrar & Zihin Dinlendirme',
+        subtitle: 'Toplam hedef: 45 dk (1 kısa blok) · Tükenmeden yeni haftaya hazırlık',
+        blocks: [
+          { id: 'st-sun-1', subject: 'Hafif Pazar Tekrarı', task: 'Sadece 1 blok: 20 paragraf veya sevdiğin bir dersten 20 soru; kalan gün serbest', minutes: 45 }
+        ]
+      }
+    ];
+
+    let customStudyBlocks = JSON.parse(localStorage.getItem('rdx_custom_study_blocks_v1') || '{}');
+    let studyChecks = JSON.parse(localStorage.getItem('rdx_study_checks_v1') || '{}');
+    let selectedStudyDayId = 'mon';
+
+    function getStudyBlocksForDay(dayId) {
+      const baseDay = defaultStudySchedule.find(d => d.id === dayId);
+      const baseBlocks = baseDay ? baseDay.blocks : [];
+      const extraBlocks = Array.isArray(customStudyBlocks[dayId]) ? customStudyBlocks[dayId] : [];
+      return [...baseBlocks, ...extraBlocks];
+    }
+
+    function renderStudyDays() {
+      const bar = document.getElementById('study-days-bar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      defaultStudySchedule.forEach(day => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `day-pill ${day.id === selectedStudyDayId ? 'active' : ''}`;
+        btn.textContent = `${day.shortLabel} (${day.title.split('—')[0].trim()})`;
+        btn.onclick = () => {
+          selectedStudyDayId = day.id;
+          renderStudyDays();
+          renderStudyDayDetail();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function toggleStudyBlockDone(blockId) {
+      studyChecks[blockId] = !studyChecks[blockId];
+      localStorage.setItem('rdx_study_checks_v1', JSON.stringify(studyChecks));
+      renderStudyDayDetail();
+    }
+
+    function clearCurrentStudyDayChecks() {
+      const blocks = getStudyBlocksForDay(selectedStudyDayId);
+      blocks.forEach(b => {
+        delete studyChecks[b.id];
+      });
+      localStorage.setItem('rdx_study_checks_v1', JSON.stringify(studyChecks));
+      renderStudyDayDetail();
+    }
+
+    function addCustomStudyBlock() {
+      const subjectInput = document.getElementById('custom-study-subject');
+      const topicInput = document.getElementById('custom-study-topic');
+      const minInput = document.getElementById('custom-study-minutes');
+      if (!subjectInput || !topicInput || !minInput) return;
+
+      const subject = subjectInput.value.trim();
+      const task = topicInput.value.trim();
+      const minutes = parseInt(minInput.value, 10);
+
+      if (!subject) return alert('Ders adını yaz.');
+      if (!task) return alert('Ne çalışacağını yaz.');
+      if (isNaN(minutes) || minutes < 5) return alert('Geçerli bir süre (dakika) gir.');
+
+      if (!Array.isArray(customStudyBlocks[selectedStudyDayId])) {
+        customStudyBlocks[selectedStudyDayId] = [];
+      }
+
+      customStudyBlocks[selectedStudyDayId].push({
+        id: `st-custom-${Date.now()}`,
+        subject,
+        task,
+        minutes,
+        isCustom: true
+      });
+
+      localStorage.setItem('rdx_custom_study_blocks_v1', JSON.stringify(customStudyBlocks));
+      subjectInput.value = '';
+      topicInput.value = '';
+      minInput.value = '45';
+      renderStudyDayDetail();
+    }
+
+    function deleteCustomStudyBlock(dayId, blockId) {
+      if (!Array.isArray(customStudyBlocks[dayId])) return;
+      customStudyBlocks[dayId] = customStudyBlocks[dayId].filter(b => b.id !== blockId);
+      delete studyChecks[blockId];
+      localStorage.setItem('rdx_custom_study_blocks_v1', JSON.stringify(customStudyBlocks));
+      localStorage.setItem('rdx_study_checks_v1', JSON.stringify(studyChecks));
+      renderStudyDayDetail();
+    }
+
+    function renderStudyDayDetail() {
+      const day = defaultStudySchedule.find(d => d.id === selectedStudyDayId) || defaultStudySchedule[0];
+      const titleEl = document.getElementById('study-day-title');
+      const subtitleEl = document.getElementById('study-day-subtitle');
+      const totalEl = document.getElementById('study-day-total');
+      const progressEl = document.getElementById('study-day-progress');
+      const listEl = document.getElementById('study-block-list');
+      if (!titleEl || !subtitleEl || !totalEl || !progressEl || !listEl) return;
+
+      const blocks = getStudyBlocksForDay(day.id);
+      const totalMinutes = blocks.reduce((acc, b) => acc + (Number(b.minutes) || 0), 0);
+      const doneCount = blocks.filter(b => !!studyChecks[b.id]).length;
+
+      titleEl.textContent = day.title;
+      subtitleEl.textContent = day.subtitle;
+      totalEl.textContent = `Toplam Süre: ${totalMinutes} dk`;
+      progressEl.textContent = `${doneCount} / ${blocks.length} blok tamamlandı`;
+
+      listEl.innerHTML = '';
+      if (!blocks.length) {
+        listEl.innerHTML = '<p style="color:var(--text-sub); font-size:14px;">Bu gün için ders bloğu yok.</p>';
+        return;
+      }
+
+      blocks.forEach(block => {
+        const isDone = !!studyChecks[block.id];
+        const row = document.createElement('div');
+        row.className = 'exercise-row';
+        row.innerHTML = `
+          <div class="exercise-main">
+            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleStudyBlockDone('${block.id}')">
+            <div>
+              <div class="exercise-title ${isDone ? 'check-done' : ''}" onclick="toggleStudyBlockDone('${block.id}')">${block.subject}</div>
+              <div class="exercise-scheme">${block.task}</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="study-time-pill"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>${block.minutes} dk</span>
+            ${block.isCustom ? `<button type="button" onclick="deleteCustomStudyBlock('${day.id}', '${block.id}')" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:12px;">Sil</button>` : ''}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // SPOR ANTRENMAN PROGRAMI & HAREKET VİDEOLARI
+    const workoutSchedule = [
+      {
+        id: 'mon',
+        shortLabel: 'Pzt',
+        title: 'Pazartesi — Göğüs, Omuz ve Arka Kol',
+        subtitle: 'Göğüs, omuz ve arka kol odaklı kuvvet/hacim günü',
+        restNote: null,
+        exercises: [
+          { id: 'mon-1', name: 'Şınav (Push-Up)', scheme: '4 set x 12–20 tekrar', query: 'Push Up form tutorial how to do push ups properly', tip: 'Gövdeyi düz çizgide tut, kalçayı düşürme veya yukarı kaldırma; dirsekleri 45 derece civarında tutarak göğsü yere yaklaştır.' },
+          { id: 'mon-2', name: 'Dambıl Göğüs Pres (Dumbbell Bench Press / yer presi)', scheme: '4 set x 8–12 tekrar', query: 'Dumbbell Bench Press floor press form tutorial', tip: 'Dambılları kontrollü indir, yer presinde dirseklerin yere temasını hissettikten sonra göğsü sıkarak yukarı it.' },
+          { id: 'mon-3', name: 'Düz Bar Omuz Pres (Barbell Overhead Press)', scheme: '3–4 set x 8–10 tekrar', query: 'Barbell Overhead Press form tutorial', tip: 'Karın ve kalçayı sıkı tut, beli aşırı geriye kırmadan barı başın biraz üzerinden düz çizgide yukarı it.' },
+          { id: 'mon-4', name: 'Dambıl Yan Açış (Dumbbell Lateral Raise)', scheme: '4 set x 12–15 tekrar', query: 'Dumbbell Lateral Raise form tutorial', tip: 'Ağırlığı omuz hizasına kadar yanlara aç; omuz silkme yapmadan dirsekleri hafif kırık tutarak kontrollü indir.' },
+          { id: 'mon-5', name: 'Z Bar Alna İndirme (EZ-Bar Skullcrusher)', scheme: '3–4 set x 10–12 tekrar', query: 'EZ Bar Skullcrusher form tutorial', tip: 'Üst kolları sabit tutarak Z barı alnının veya başın hemen arkasına kontrollü indir ve arka kolla yukarı uzat.' }
+        ]
+      },
+      {
+        id: 'tue',
+        shortLabel: 'Sal',
+        title: 'Salı — Barfiks, Sırt, Ön Kol ve Bilek',
+        subtitle: 'Çekiş gücü, sırt kalınlığı, ön kol ve bilek günü',
+        restNote: null,
+        exercises: [
+          { id: 'tue-1', name: 'Barfiks (Pull-Up)', scheme: '4 set x maksimum kontrollü tekrar', query: 'Pull Up form tutorial how to do pull ups', tip: 'Sallanmadan çekişe başla, göğsü bara yaklaştırırken kürek kemiklerini geriye/aşağı çek ve inişi yavaş kontrol et.' },
+          { id: 'tue-2', name: 'Dambıl Tek Kol Kürek (Dumbbell One-Arm Row)', scheme: '3–4 set x 10–12 tekrar (her kol)', query: 'One Arm Dumbbell Row form tutorial', tip: 'Sırtını düz tutarak dambılı kalça/kaburga hizasına çek; kolla değil sırt kasını sıkıştırarak hareketi tamamla.' },
+          { id: 'tue-3', name: 'Z Bar Curl (EZ-Bar Bicep Curl)', scheme: '3–4 set x 8–12 tekrar', query: 'EZ Bar Bicep Curl form tutorial', tip: 'Dirsekleri gövdenin yanında sabit tut, belden ivme almadan barı yukarı kaldır ve kontrollü indir.' },
+          { id: 'tue-4', name: 'Ters Tutuş Z Bar Curl (Reverse EZ-Bar Curl)', scheme: '3 set x 10–15 tekrar', query: 'Reverse EZ Bar Curl form tutorial', tip: 'Avuç içleri aşağı bakacak şekilde tutarak ön kol ve brakioradyalis kasını hedefle; bileği bükmeden kontrollü çalış.' },
+          { id: 'tue-5', name: 'Bilek Kıvırma (Dumbbell Wrist Curl)', scheme: '3 set x 15–20 tekrar', query: 'Dumbbell Wrist Curl form tutorial', tip: 'Ön kolu diz veya sehpa üzerinde sabitleyip dambılı yalnızca bilek hareketiyle aşağı bırak ve yukarı kıvır.' }
+        ]
+      },
+      {
+        id: 'wed',
+        shortLabel: 'Çar',
+        title: 'Çarşamba — Dinlenme Günü',
+        subtitle: 'Dinlenme Günü (Rest Day) — Antrenman yok; hafif yürüyüş veya esneme serbest.',
+        restNote: 'Bugün kasların toparlanma günü. Ağır yük yok; istersen kısa yürüyüş, mobilite ve hafif esneme yapabilirsin.',
+        exercises: []
+      },
+      {
+        id: 'thu',
+        shortLabel: 'Per',
+        title: 'Perşembe — Tek Bacak Günü ve Karın',
+        subtitle: 'Alt vücut dengesi, arka bacak/kalça ve karın günü',
+        restNote: null,
+        exercises: [
+          { id: 'thu-1', name: 'Dambıl Goblet Squat (Dumbbell Goblet Squat)', scheme: '4 set x 10–12 tekrar', query: 'Dumbbell Goblet Squat form tutorial', tip: 'Dambılı göğüs önünde tut, göğsü dik ve topukları yerde basılı tutarak kontrollü çömel ve kalk.' },
+          { id: 'thu-2', name: 'Düz Bar Rumen Deadlift (Barbell Romanian Deadlift)', scheme: '3–4 set x 8–12 tekrar', query: 'Barbell Romanian Deadlift RDL form tutorial', tip: 'Dizleri hafif kırık kilitle, kalçayı geriye iterek arka bacakta esneme hissedene kadar barı bacak boyunca indir.' },
+          { id: 'thu-3', name: 'Dambıl Split Squat (Dumbbell Split Squat)', scheme: '3 set x 10 tekrar (her bacak)', query: 'Dumbbell Split Squat form tutorial', tip: 'Ön ayağın topuğuna yük bindirerek dik gövdeyle aşağı in; dizin içe çökmemesine dikkat et.' },
+          { id: 'thu-4', name: 'Ayakta Kalf Kaldırma (Standing Calf Raise)', scheme: '4 set x 15–20 tekrar', query: 'Standing Calf Raise form tutorial', tip: 'Parmağın ucuna yükselip tepe noktada 1 saniye sıkıştır, topuğu kontrollü şekilde aşağı indir.' },
+          { id: 'thu-5', name: 'Karın Kaldırma / Mekik (Hanging Knee Raise veya Crunch)', scheme: '4 set x 12–15 tekrar', query: 'Hanging Knee Raise or Crunch form tutorial', tip: 'Sallanmadan veya boynu çekmeden karın kaslarını kasarak dizleri veya gövdeyi kontrollü yukarı taşı.' }
+        ]
+      },
+      {
+        id: 'fri',
+        shortLabel: 'Cum',
+        title: 'Cuma — Göğüs Hacmi, Omuz ve Kol',
+        subtitle: 'Üst göğüs/hacim, yan omuz ve kol bitiriş günü',
+        restNote: null,
+        exercises: [
+          { id: 'fri-1', name: 'Eğimli / Ayaklar Yukarıda Şınav (Decline Push-Up)', scheme: '3–4 set x 10–15 tekrar', query: 'Decline Push Up form tutorial', tip: 'Ayakları yükseltilmiş konumda gövdeyi düz tutarak in; üst göğüs ve ön omuz odaklı kontrollü tekrarla.' },
+          { id: 'fri-2', name: 'Dambıl Açış (Dumbbell Chest Fly)', scheme: '3 set x 12–15 tekrar', query: 'Dumbbell Chest Fly form tutorial', tip: 'Dirsek açısını sabit tutarak kolları geniş yayla aç, omuzu zorlamadan göğüs kaslarıyla tekrar birleştir.' },
+          { id: 'fri-3', name: 'Dambıl Yan Açış (Dumbbell Lateral Raise)', scheme: '4 set x 15 tekrar (kontrollü)', query: 'Dumbbell Lateral Raise controlled form tutorial', tip: 'Daha yüksek tekrarda tempoyu düşür, son tekrarlarda formu bozmadan omuz yan başını çalıştır.' },
+          { id: 'fri-4', name: 'Dambıl Hammer Curl (Dumbbell Hammer Curl)', scheme: '3–4 set x 10–12 tekrar', query: 'Dumbbell Hammer Curl form tutorial', tip: 'Avuç içleri birbirine bakacak şekilde (nötr tutuş) dambılları gövdeyi sallamadan yukarı kaldır.' },
+          { id: 'fri-5', name: 'Dambıl Tek Kol Arka Kol Uzatma (Dumbbell Overhead Triceps Extension)', scheme: '3 set x 12–15 tekrar', query: 'Single Arm Overhead Dumbbell Triceps Extension form tutorial', tip: 'Dirseği yukarıda ve sabit tutarak dambılı başın arkasında indirip arka kolu tamamen aç.' }
+        ]
+      },
+      {
+        id: 'sat',
+        shortLabel: 'Cmt',
+        title: 'Cumartesi — Barfiks, Sırt, Bilek ve Karın Bitirişi',
+        subtitle: 'Hafta sonu sırt, bilek ve core bitiriş günü',
+        restNote: null,
+        exercises: [
+          { id: 'sat-1', name: 'Barfiks (Chin-Up veya Pull-Up)', scheme: '4 set x maksimum kontrollü tekrar', query: 'Chin Up vs Pull Up form tutorial', tip: 'Avuç içi sana dönük (Chin-Up) veya dışa dönük (Pull-Up) tutuşta omuzları kulaklara çekmeden kontrollü çalış.' },
+          { id: 'sat-2', name: 'Düz Bar Kürek (Barbell Bent-Over Row)', scheme: '3–4 set x 8–12 tekrar', query: 'Barbell Bent Over Row form tutorial', tip: 'Gövdeyi öne eğik ve sırtı düz tutarak barı alt göğüs/karın bölgesine çek, kürek kemiklerini sıkıştır.' },
+          { id: 'sat-3', name: 'Ters Bilek Kıvırma (Dumbbell Reverse Wrist Curl)', scheme: '3 set x 15–20 tekrar', query: 'Dumbbell Reverse Wrist Curl form tutorial', tip: 'Avuç içi aşağı bakarken bileği yukarı doğru kaldırarak ön kolun üst/dış kısmını çalıştır.' },
+          { id: 'sat-4', name: 'Plank / Karın Sıkıştırma (Plank veya Bicycle Crunch)', scheme: '3 set x 30–45 sn veya 15 tekrar', query: 'Plank and Bicycle Crunch form tutorial', tip: 'Plankta kalçayı düşürmeden karın kaslarını sık; Bicycle Crunchta acele etmeden çapraz dirsek-diz kontrolü sağla.' }
+        ]
+      },
+      {
+        id: 'sun',
+        shortLabel: 'Paz',
+        title: 'Pazar — Dinlenme Günü',
+        subtitle: 'Dinlenme Günü (Rest Day) — Tam dinlenme.',
+        restNote: 'Tam dinlenme günü. Yeni haftaya hazır girmek için uyku, beslenme ve rahatlamaya odaklan.',
+        exercises: []
+      }
+    ];
+
+    let selectedWorkoutDayId = 'mon';
+    let workoutChecks = JSON.parse(localStorage.getItem('rdx_workout_checks_v1') || '{}');
+
+    function getYoutubeSearchUrl(queryText) {
+      return `https://www.youtube.com/results?search_query=${encodeURIComponent(queryText)}`;
+    }
+
+    function renderWorkoutDays() {
+      const bar = document.getElementById('workout-days-bar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      workoutSchedule.forEach(day => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `day-pill ${day.id === selectedWorkoutDayId ? 'active' : ''}`;
+        btn.textContent = `${day.shortLabel} (${day.title.split('—')[0].trim()})`;
+        btn.onclick = () => {
+          selectedWorkoutDayId = day.id;
+          renderWorkoutDays();
+          renderWorkoutDayDetail();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function toggleExerciseDone(exerciseId) {
+      workoutChecks[exerciseId] = !workoutChecks[exerciseId];
+      localStorage.setItem('rdx_workout_checks_v1', JSON.stringify(workoutChecks));
+      renderWorkoutDayDetail();
+    }
+
+    function clearCurrentDayWorkoutChecks() {
+      const day = workoutSchedule.find(d => d.id === selectedWorkoutDayId);
+      if (!day || !day.exercises.length) return;
+      day.exercises.forEach(ex => {
+        delete workoutChecks[ex.id];
+      });
+      localStorage.setItem('rdx_workout_checks_v1', JSON.stringify(workoutChecks));
+      renderWorkoutDayDetail();
+    }
+
+    function openExerciseVideo(dayId, exerciseId) {
+      const day = workoutSchedule.find(d => d.id === dayId);
+      const ex = day?.exercises.find(e => e.id === exerciseId);
+      if (!ex) return;
+
+      const ytUrl = getYoutubeSearchUrl(ex.query);
+      window.open(ytUrl, '_blank', 'noopener,noreferrer');
+
+      const panel = document.getElementById('exercise-video-panel');
+      const nameEl = document.getElementById('video-panel-name');
+      const schemeEl = document.getElementById('video-panel-scheme');
+      const tipEl = document.getElementById('video-panel-tip');
+      const linkEl = document.getElementById('video-panel-yt-link');
+
+      if (panel && nameEl && schemeEl && tipEl && linkEl) {
+        nameEl.textContent = ex.name;
+        schemeEl.textContent = ex.scheme;
+        tipEl.textContent = ex.tip;
+        linkEl.href = ytUrl;
+        panel.style.display = 'block';
+      }
+    }
+
+    function closeExerciseVideoPanel() {
+      const panel = document.getElementById('exercise-video-panel');
+      if (panel) panel.style.display = 'none';
+    }
+
+    function renderWorkoutDayDetail() {
+      const day = workoutSchedule.find(d => d.id === selectedWorkoutDayId) || workoutSchedule[0];
+      const titleEl = document.getElementById('workout-day-title');
+      const subtitleEl = document.getElementById('workout-day-subtitle');
+      const progressEl = document.getElementById('workout-day-progress');
+      const listEl = document.getElementById('workout-exercise-list');
+      if (!titleEl || !subtitleEl || !progressEl || !listEl) return;
+
+      titleEl.textContent = day.title;
+      subtitleEl.textContent = day.subtitle;
+      listEl.innerHTML = '';
+
+      if (!day.exercises.length) {
+        progressEl.textContent = 'Dinlenme';
+        listEl.innerHTML = `<p style="color:var(--text-sub); font-size:14px; line-height:1.5;">${day.restNote || 'Dinlenme günü.'}</p>`;
+        return;
+      }
+
+      const doneCount = day.exercises.filter(ex => !!workoutChecks[ex.id]).length;
+      progressEl.textContent = `${doneCount} / ${day.exercises.length} tamamlandı`;
+
+      day.exercises.forEach(ex => {
+        const isDone = !!workoutChecks[ex.id];
+        const row = document.createElement('div');
+        row.className = 'exercise-row';
+        row.innerHTML = `
+          <div class="exercise-main">
+            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleExerciseDone('${ex.id}')">
+            <div>
+              <div class="exercise-title ${isDone ? 'check-done' : ''}" onclick="openExerciseVideo('${day.id}', '${ex.id}')">${ex.name}</div>
+              <div class="exercise-scheme">${ex.scheme}</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="openExerciseVideo('${day.id}', '${ex.id}')">
+            <i class="fa-solid fa-circle-play"></i> İzle
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // Grafik Aç/Kapa (kullanıcı tercihini korur)
+    let isChartOpenByUser = false;
+
+    function applyChartVisibility() {
+      const chartCard = document.getElementById('chart-card');
+      const btn = document.getElementById('toggle-chart-btn');
+      if (!chartCard || !btn) return;
+      if (isChartOpenByUser) {
+        chartCard.style.display = 'block';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> Grafiği Gizle';
+      } else {
+        chartCard.style.display = 'none';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i> Grafiği Göster';
+      }
+    }
+
+    function toggleChartContainer() {
+      isChartOpenByUser = !isChartOpenByUser;
+      applyChartVisibility();
+    }
+
+    // Üst Kart Tıklama & TradingView Grafik (kapalıysa zorla açmaz)
+    function selectMarketCard(symbol, cardId) {
+      document.querySelectorAll('.market-card:not(.static-card):not(.calendar-trigger-card)').forEach(c => c.classList.remove('selected'));
+      const activeCard = document.getElementById(cardId);
+      if (activeCard) activeCard.classList.add('selected');
+
+      const encodedSymbol = encodeURIComponent(symbol);
+      document.getElementById('tradingview-widget').src =
+        `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${encodedSymbol}&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=1e293b&studies=%5B%5D&theme=dark&style=1&timezone=Europe%2FIstanbul&withdateranges=1`;
+    }
+
+    function parseTrNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+      if (val === null || val === undefined) return NaN;
+
+      const str = String(val).replace(/₺|\s/g, '').trim();
+      if (!str) return NaN;
+
+      if (str.includes('.') && str.includes(',')) {
+        return parseFloat(str.replace(/\./g, '').replace(',', '.'));
+      }
+      if (str.includes(',')) {
+        return parseFloat(str.replace(',', '.'));
+      }
+      return parseFloat(str);
+    }
+
+    let marketRatesTry = {
+      TRY: 1,
+      USD: null,
+      EUR: null,
+      GA: null,
+      C: null,
+      Y: null,
+      T: null,
+      CMR: null
+    };
+
+    const unitLabels = {
+      TRY: 'Türk Lirası (TRY)',
+      USD: 'Dolar (USD)',
+      EUR: 'Euro (EUR)',
+      GA: 'Gram Altın (GA)',
+      C: 'Çeyrek Altın',
+      Y: 'Yarım Altın',
+      T: 'Tam Altın',
+      CMR: 'Cumhuriyet Altını'
+    };
+
+    function formatByUnit(value, unit) {
+      if (value === null || value === undefined || isNaN(value)) return '—';
+      if (unit === 'TRY' || unit === 'GA' || unit === 'C' || unit === 'Y' || unit === 'T' || unit === 'CMR') {
+        return `₺${value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      if (unit === 'USD') {
+        return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      if (unit === 'EUR') {
+        return `€${value.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      return value.toFixed(2);
+    }
+
+    function syncDerivedGoldRates() {
+      const ga = marketRatesTry.GA;
+      if (!ga || ga <= 0) return;
+
+      if (!marketRatesTry.C) marketRatesTry.C = ga * 1.75;
+      if (!marketRatesTry.Y) marketRatesTry.Y = ga * 3.50;
+      if (!marketRatesTry.T) marketRatesTry.T = ga * 7.00;
+      if (!marketRatesTry.CMR) marketRatesTry.CMR = ga * 7.216;
+    }
+
+    function swapConverterUnits() {
+      const fromEl = document.getElementById('conv-from');
+      const toEl = document.getElementById('conv-to');
+      const temp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = temp;
+      calculateConversion();
+    }
+
+    function calculateConversion() {
+      const amountInput = document.getElementById('conv-amount');
+      const fromUnit = document.getElementById('conv-from').value;
+      const toUnit = document.getElementById('conv-to').value;
+      const infoEl = document.getElementById('conv-formula-info');
+      const resultEl = document.getElementById('conv-result');
+      const unitRateEl = document.getElementById('conv-unit-rate');
+
+      const amount = parseFloat(amountInput.value);
+      const safeAmount = isNaN(amount) || amount < 0 ? 0 : amount;
+
+      infoEl.textContent = `${safeAmount} ${unitLabels[fromUnit]} karşılığı`;
+
+      const fromTry = marketRatesTry[fromUnit];
+      const toTry = marketRatesTry[toUnit];
+
+      if (!fromTry || !toTry) {
+        resultEl.textContent = '—';
+        unitRateEl.textContent = 'Kur verisi bekleniyor...';
+        return;
+      }
+
+      const totalInTry = safeAmount * fromTry;
+      const convertedValue = totalInTry / toTry;
+
+      resultEl.textContent = formatByUnit(convertedValue, toUnit);
+      unitRateEl.textContent = `1 ${unitLabels[fromUnit]} ≈ ${formatByUnit(fromTry, 'TRY')}`;
+    }
+
+    async function fetchLiveRates(manual = false) {
+      const statusEl = document.getElementById('rates-status');
+      const usdEl = document.getElementById('rate-usd');
+      const eurEl = document.getElementById('rate-eur');
+      const goldEl = document.getElementById('rate-gold');
+
+      const cacheKey = 'rdx_cached_rates_v5';
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (cached && !manual) {
+        if (cached.usd) {
+          usdEl.textContent = `₺${cached.usd.toFixed(2)}`;
+          marketRatesTry.USD = cached.usd;
+        }
+        if (cached.eur) {
+          eurEl.textContent = `₺${cached.eur.toFixed(2)}`;
+          marketRatesTry.EUR = cached.eur;
+        }
+        if (cached.gramGold) {
+          goldEl.textContent = `₺${cached.gramGold.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          marketRatesTry.GA = cached.gramGold;
+          syncDerivedGoldRates();
+        }
+        calculateConversion();
+      }
+
+      let usdTry = cached?.usd || null;
+      let eurTry = cached?.eur || null;
+      let gramGoldTry = null;
+      let ceyrekTry = null;
+      let yarimTry = null;
+      let tamTry = null;
+      let cumhuriyetTry = null;
+
+      try {
+        const erRes = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (erRes.ok) {
+          const erData = await erRes.json();
+          if (erData.rates?.TRY) usdTry = erData.rates.TRY;
+          if (erData.rates?.TRY && erData.rates?.EUR) eurTry = erData.rates.TRY / erData.rates.EUR;
+        }
+      } catch (_) {}
+
+      try {
+        const gpRes = await fetch('https://api.genelpara.com/json/?list=altin&sembol=GA,C,Y,T,CMR');
+        if (gpRes.ok) {
+          const gpData = await gpRes.json();
+          const extractPrice = (code) => {
+            const obj = gpData?.[code] || gpData?.data?.[code];
+            const raw = obj?.satis ?? obj?.alis ?? obj?.fiyat ?? obj?.son;
+            const parsed = parseTrNumber(raw);
+            return !isNaN(parsed) && parsed > 0 ? parsed : null;
+          };
+
+          gramGoldTry = extractPrice('GA');
+          ceyrekTry = extractPrice('C');
+          yarimTry = extractPrice('Y');
+          tamTry = extractPrice('T');
+          cumhuriyetTry = extractPrice('CMR');
+        }
+      } catch (_) {}
+
+      if (!gramGoldTry && cached?.gramGold) {
+        gramGoldTry = cached.gramGold;
+      }
+
+      marketRatesTry.USD = usdTry;
+      marketRatesTry.EUR = eurTry;
+      marketRatesTry.GA = gramGoldTry;
+      marketRatesTry.C = ceyrekTry;
+      marketRatesTry.Y = yarimTry;
+      marketRatesTry.T = tamTry;
+      marketRatesTry.CMR = cumhuriyetTry;
+      syncDerivedGoldRates();
+
+      usdEl.textContent = usdTry ? `₺${usdTry.toFixed(2)}` : '—';
+      eurEl.textContent = eurTry ? `₺${eurTry.toFixed(2)}` : '—';
+      goldEl.textContent = gramGoldTry
+        ? `₺${gramGoldTry.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        : '—';
+
+      const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      statusEl.textContent = gramGoldTry
+        ? `Güncellendi: ${nowStr} (GenelPara aktif)`
+        : `Güncellendi: ${nowStr} (Altın API yanıtı alınamadı)`;
+
+      localStorage.setItem(cacheKey, JSON.stringify({
+        usd: usdTry,
+        eur: eurTry,
+        gramGold: gramGoldTry,
+        updatedAt: nowStr
+      }));
+
+      calculateConversion();
+    }
+
+    // GÜNLÜK İŞLEMLERİ
+    let diaries = JSON.parse(localStorage.getItem('rdx_diaries') || '[]');
+    function saveDiary() {
+      const title = document.getElementById('diary-title').value.trim();
+      const content = document.getElementById('diary-content').value.trim();
+      const editId = document.getElementById('edit-diary-id').value;
+      if (!title || !content) return alert('Lütfen başlık ve içerik doldurun!');
+
+      if (editId) {
+        diaries = diaries.map(item => item.id == editId ? { ...item, title, content, updatedAt: new Date().toLocaleString() } : item);
+      } else {
+        diaries.unshift({ id: Date.now(), title, content, date: new Date().toLocaleString() });
+      }
+      localStorage.setItem('rdx_diaries', JSON.stringify(diaries));
+      resetDiaryForm();
+      renderDiaries();
+    }
+
+    function renderDiaries() {
+      const search = document.getElementById('diary-search').value.toLowerCase();
+      const listContainer = document.getElementById('diary-list');
+      listContainer.innerHTML = '';
+      const filtered = diaries.filter(d => d.title.toLowerCase().includes(search) || d.content.toLowerCase().includes(search));
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = '<p style="color:var(--text-sub); text-align:center; padding:20px;">Henüz günlük kaydı yok.</p>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const div = document.createElement('div');
+        div.style.cssText = 'background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px;';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; color:var(--text-sub); font-size:13px; margin-bottom:8px;">
+            <span>${item.date}${item.updatedAt ? ' · Düzenlendi' : ''}</span>
+            <div>
+              <button onclick="editDiary(${item.id})" style="background:none; border:none; color:var(--text-sub); cursor:pointer;"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteDiary(${item.id})" style="background:none; border:none; color:var(--text-sub); cursor:pointer; margin-left:10px;"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <h4 style="font-weight:600;">${item.title}</h4>
+          <p style="color:var(--text-sub); font-size:14px; margin-top:6px; white-space:pre-wrap;">${item.content}</p>
+        `;
+        listContainer.appendChild(div);
+      });
+    }
+
+    function editDiary(id) {
+      const item = diaries.find(d => d.id === id);
+      if (!item) return;
+      document.getElementById('edit-diary-id').value = item.id;
+      document.getElementById('diary-title').value = item.title;
+      document.getElementById('diary-content').value = item.content;
+      document.getElementById('diary-form-title').innerText = 'Notu Düzenle';
+      document.getElementById('cancel-edit-btn').style.display = 'inline-flex';
+    }
+
+    function resetDiaryForm() {
+      document.getElementById('edit-diary-id').value = '';
+      document.getElementById('diary-title').value = '';
+      document.getElementById('diary-content').value = '';
+      document.getElementById('diary-form-title').innerText = 'Yeni Not Ekle';
+      document.getElementById('cancel-edit-btn').style.display = 'none';
+    }
+
+    function deleteDiary(id) {
+      if (confirm('Bu günlüğü silmek istediğinden emin misin?')) {
+        diaries = diaries.filter(d => d.id !== id);
+        localStorage.setItem('rdx_diaries', JSON.stringify(diaries));
+        renderDiaries();
+      }
+    }
+
+    // KRONOMETRE + BİTİRİNCE SÜRE KAYDI
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let activeSessionStart = null;
+    let timerLogs = JSON.parse(localStorage.getItem('rdx_timer_logs_v2') || '[]');
+
+    function formatHMS(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function formatHumanDuration(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const parts = [];
+      if (h > 0) parts.push(`${h} sa`);
+      if (m > 0) parts.push(`${m} dk`);
+      parts.push(`${s} sn`);
+      return parts.join(' ');
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timer-display').textContent = formatHMS(elapsedSeconds);
+    }
+
+    function startStopwatch() {
+      if (timerInterval) return;
+      if (!activeSessionStart) {
+        activeSessionStart = new Date().toLocaleString('tr-TR');
+      }
+
+      timerInterval = setInterval(() => {
+        elapsedSeconds += 1;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function pauseStopwatch() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetStopwatch() {
+      pauseStopwatch();
+      elapsedSeconds = 0;
+      activeSessionStart = null;
+      updateTimerDisplay();
+    }
+
+    function finishAndSaveStopwatch() {
+      pauseStopwatch();
+      if (elapsedSeconds <= 0) {
+        return alert('Kaydetmek için önce kronometreyi başlatıp biraz süre ilerlet.');
+      }
+
+      const noteInput = document.getElementById('timer-note');
+      const noteText = noteInput.value.trim() || 'Not girilmedi';
+      const endedAt = new Date().toLocaleString('tr-TR');
+      const startedAt = activeSessionStart || endedAt;
+
+      timerLogs.unshift({
+        id: Date.now(),
+        note: noteText,
+        seconds: elapsedSeconds,
+        hms: formatHMS(elapsedSeconds),
+        human: formatHumanDuration(elapsedSeconds),
+        startedAt,
+        endedAt
+      });
+
+      localStorage.setItem('rdx_timer_logs_v2', JSON.stringify(timerLogs));
+      noteInput.value = '';
+      elapsedSeconds = 0;
+      activeSessionStart = null;
+      updateTimerDisplay();
+      renderTimerLogs();
+    }
+
+    function deleteTimerLog(id) {
+      timerLogs = timerLogs.filter(l => l.id !== id);
+      localStorage.setItem('rdx_timer_logs_v2', JSON.stringify(timerLogs));
+      renderTimerLogs();
+    }
+
+    function renderTimerLogs() {
+      const container = document.getElementById('timer-logs');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (timerLogs.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-sub); font-size:14px;">Henüz tamamlanmış seans kaydı yok.</p>';
+        return;
+      }
+
+      timerLogs.forEach(log => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div>
+            <strong>${log.note}</strong>
+            <div class="log-meta"><i class="fa-regular fa-clock"></i> Başlangıç: ${log.startedAt} · Bitiş: ${log.endedAt}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="duration-badge">${log.human} (${log.hms})</div>
+            <button onclick="deleteTimerLog(${log.id})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:12px; margin-top:2px;">Sil</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // GELİR & HARCAMA MODÜLÜ + TAKVİM
+    let expenses = JSON.parse(localStorage.getItem('rdx_expenses') || '[]').map(item => ({
+      ...item,
+      type: item.type === 'income' ? 'income' : 'expense'
+    }));
+
+    let isFinanceCalendarOpen = false;
+    let calendarViewDate = new Date();
+    let selectedCalendarDayKey = null;
+
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLocalMonthKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function formatTryShort(num) {
+      if (!num || num <= 0) return '₺0';
+      if (num >= 1000) {
+        return `₺${(num / 1000).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}B`;
+      }
+      return `₺${Math.round(num).toLocaleString('tr-TR')}`;
+    }
+
+    function setDefaultFinanceDate() {
+      const dateInput = document.getElementById('finance-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getLocalDateKey(new Date());
+      }
+      if (!selectedCalendarDayKey) {
+        selectedCalendarDayKey = getLocalDateKey(new Date());
+      }
+    }
+
+    function recordExpenseEntry(note, amount, dateObj = new Date(), type = 'expense') {
+      const targetDate = dateObj instanceof Date && !isNaN(dateObj) ? dateObj : new Date();
+      expenses.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type: type === 'income' ? 'income' : 'expense',
+        note,
+        amount,
+        dayKey: getLocalDateKey(targetDate),
+        monthKey: getLocalMonthKey(targetDate),
+        createdAt: `${targetDate.toLocaleDateString('tr-TR')} ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`
+      });
+      localStorage.setItem('rdx_expenses', JSON.stringify(expenses));
+      renderExpenses();
+    }
+
+    function addExpense() {
+      const type = document.getElementById('finance-type')?.value || 'expense';
+      const note = document.getElementById('expense-note').value.trim();
+      const amount = parseFloat(document.getElementById('expense-amount').value);
+      const dateStr = document.getElementById('finance-date')?.value;
+
+      if (!note) return alert(type === 'income' ? 'Gelir kaynağını / notunu yaz.' : 'Neye harcadığını yaz.');
+      if (isNaN(amount) || amount <= 0) return alert('Geçerli bir tutar gir.');
+
+      const parsedDate = dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+        ? new Date(Number(dateStr.split('-')[0]), Number(dateStr.split('-')[1]) - 1, Number(dateStr.split('-')[2]))
+        : new Date();
+
+      recordExpenseEntry(note, amount, parsedDate, type);
+      document.getElementById('expense-note').value = '';
+      document.getElementById('expense-amount').value = '';
+    }
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(e => e.id !== id);
+      localStorage.setItem('rdx_expenses', JSON.stringify(expenses));
+      renderExpenses();
+    }
+
+    function toggleFinanceCalendar() {
+      isFinanceCalendarOpen = !isFinanceCalendarOpen;
+      const panel = document.getElementById('finance-calendar-panel');
+      const card = document.getElementById('calendar-trigger-card');
+      const status = document.getElementById('calendar-card-status');
+      if (panel) panel.classList.toggle('open', isFinanceCalendarOpen);
+      if (card) card.classList.toggle('active-trigger', isFinanceCalendarOpen);
+      if (status) status.textContent = isFinanceCalendarOpen ? 'Takvimi Gizle' : 'Takvimi Aç';
+      if (isFinanceCalendarOpen) {
+        renderFinanceCalendar();
+      }
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
+      renderFinanceCalendar();
+    }
+
+    function selectCalendarDay(dayKey) {
+      selectedCalendarDayKey = dayKey;
+      renderFinanceCalendar();
+    }
+
+    function renderFinanceCalendar() {
+      const gridEl = document.getElementById('finance-calendar-grid');
+      const titleEl = document.getElementById('calendar-month-title');
+      const detailEl = document.getElementById('finance-calendar-day-detail');
+      if (!gridEl || !titleEl || !detailEl) return;
+
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      titleEl.textContent = `${monthNames[month]} ${year}`;
+
+      const dailyMap = {};
+      expenses.forEach(item => {
+        if (!item.dayKey) return;
+        if (!dailyMap[item.dayKey]) dailyMap[item.dayKey] = { income: 0, expense: 0, items: [] };
+        if (item.type === 'income') dailyMap[item.dayKey].income += item.amount;
+        else dailyMap[item.dayKey].expense += item.amount;
+        dailyMap[item.dayKey].items.push(item);
+      });
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayKey = getLocalDateKey(new Date());
+
+      gridEl.innerHTML = '';
+      for (let i = 0; i < startOffset; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'cal-day-cell empty';
+        gridEl.appendChild(emptyCell);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(month + 1).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const dayKey = `${year}-${mm}-${dd}`;
+        const stats = dailyMap[dayKey] || { income: 0, expense: 0, items: [] };
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-day-cell';
+        if (dayKey === todayKey) cell.classList.add('today');
+        if (dayKey === selectedCalendarDayKey) cell.classList.add('selected-day');
+
+        cell.onclick = () => selectCalendarDay(dayKey);
+        cell.innerHTML = `
+          <div class="cal-day-num">${d}</div>
+          <div>
+            ${stats.income > 0 ? `<div class="cal-mini-row cal-income-mini">+${formatTryShort(stats.income)}</div>` : ''}
+            ${stats.expense > 0 ? `<div class="cal-mini-row cal-expense-mini">-${formatTryShort(stats.expense)}</div>` : ''}
+            ${stats.income === 0 && stats.expense === 0 ? `<div class="cal-mini-row" style="color:#475569;">—</div>` : ''}
+          </div>
+        `;
+        gridEl.appendChild(cell);
+      }
+
+      const activeKey = selectedCalendarDayKey || todayKey;
+      const activeStats = dailyMap[activeKey] || { income: 0, expense: 0, items: [] };
+      const [py, pm, pd] = activeKey.split('-').map(Number);
+      const formattedDay = new Date(py, pm - 1, pd).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+
+      detailEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:14px;">${formattedDay}</strong>
+          <div style="font-size:12px; display:flex; gap:12px;">
+            <span style="color:#4ade80; font-weight:600;">Gelir: ₺${activeStats.income.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <span style="color:#fb7185; font-weight:600;">Harcama: ₺${activeStats.expense.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          </div>
+        </div>
+        ${activeStats.items.length === 0
+          ? `<p style="font-size:12px; color:var(--text-sub);">Bu gün için kayıt bulunmuyor.</p>`
+          : activeStats.items.map(it => `
+            <div style="display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-top:1px dashed var(--border);">
+              <span>${it.type === 'income' ? '🟢' : '🔴'} ${it.note}</span>
+              <strong style="color:${it.type === 'income' ? '#4ade80' : '#fb7185'};">
+                ${it.type === 'income' ? '+' : '-'}₺${it.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </strong>
+            </div>
+          `).join('')
+        }
+      `;
+    }
+
+    function renderExpenses() {
+      const listEl = document.getElementById('expense-list');
+      const monthExpEl = document.getElementById('expense-month-total');
+      const dayExpEl = document.getElementById('expense-day-total');
+      const dayIncEl = document.getElementById('income-day-total');
+      const dayIncSubEl = document.getElementById('income-day-sub');
+      const monthIncSubEl = document.getElementById('month-income-sub');
+      const monthNetSubEl = document.getElementById('month-net-sub');
+      if (!listEl || !monthExpEl || !dayExpEl) return;
+
+      const todayKey = getLocalDateKey();
+      const thisMonthKey = getLocalMonthKey();
+
+      let monthExpense = 0;
+      let dayExpense = 0;
+      let monthIncome = 0;
+      let dayIncome = 0;
+
+      expenses.forEach(item => {
+        const isIncome = item.type === 'income';
+        if (item.monthKey === thisMonthKey) {
+          if (isIncome) monthIncome += item.amount;
+          else monthExpense += item.amount;
+        }
+        if (item.dayKey === todayKey) {
+          if (isIncome) dayIncome += item.amount;
+          else dayExpense += item.amount;
+        }
+      });
+
+      const monthNet = monthIncome - monthExpense;
+
+      dayExpEl.textContent = `₺${dayExpense.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (dayIncEl) dayIncEl.textContent = `₺${dayIncome.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      monthExpEl.textContent = `₺${monthExpense.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (dayIncSubEl) dayIncSubEl.textContent = `Gelir: ₺${dayIncome.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (monthIncSubEl) monthIncSubEl.textContent = `Ay Gelir: ₺${monthIncome.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (monthNetSubEl) {
+        monthNetSubEl.textContent = `Net: ${monthNet >= 0 ? '+' : ''}₺${monthNet.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        monthNetSubEl.style.color = monthNet >= 0 ? '#4ade80' : '#fb7185';
+      }
+
+      if (isFinanceCalendarOpen) {
+        renderFinanceCalendar();
+      }
+
+      listEl.innerHTML = '';
+      if (expenses.length === 0) {
+        listEl.innerHTML = '<p style="color:var(--text-sub); font-size:14px;">Henüz gelir veya harcama kaydı yok.</p>';
+        return;
+      }
+
+      expenses.forEach(item => {
+        const isIncome = item.type === 'income';
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div>
+            <strong>${isIncome ? '<span style="color:#4ade80;">[GELİR]</span>' : '<span style="color:#fb7185;">[HARCAMA]</span>'} ${item.note}</strong>
+            <div class="log-meta">${item.createdAt || item.dayKey}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700; color:${isIncome ? '#4ade80' : '#fb7185'};">
+              ${isIncome ? '+' : '-'}₺${item.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </div>
+            <button onclick="deleteExpense(${item.id})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:12px; margin-top:2px;">Sil</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    // YAPILACAKLAR & ALINACAKLAR LİSTELERİ
+    const checkStore = {
+      todo: JSON.parse(localStorage.getItem('rdx_todos') || '[]'),
+      buy: JSON.parse(localStorage.getItem('rdx_buys') || '[]')
+    };
+
+    const checkStorageKeys = {
+      todo: 'rdx_todos',
+      buy: 'rdx_buys'
+    };
+
+    function addCheckItem(type) {
+      const input = document.getElementById(`${type}-input`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      checkStore[type].unshift({
+        id: Date.now(),
+        text,
+        done: false
+      });
+
+      localStorage.setItem(checkStorageKeys[type], JSON.stringify(checkStore[type]));
+      input.value = '';
+      renderCheckList(type);
+    }
+
+    function toggleCheckItem(type, id) {
+      checkStore[type] = checkStore[type].map(item =>
+        item.id === id ? { ...item, done: !item.done } : item
+      );
+      localStorage.setItem(checkStorageKeys[type], JSON.stringify(checkStore[type]));
+      renderCheckList(type);
+    }
+
+    function deleteCheckItem(type, id) {
+      checkStore[type] = checkStore[type].filter(item => item.id !== id);
+      localStorage.setItem(checkStorageKeys[type], JSON.stringify(checkStore[type]));
+      renderCheckList(type);
+    }
+
+    function renderCheckList(type) {
+      const container = document.getElementById(`${type}-list`);
+      if (!container) return;
+      const items = checkStore[type] || [];
+      container.innerHTML = '';
+
+      if (items.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-sub); font-size:13px;">Henüz ${type === 'todo' ? 'yapılacak iş' : 'alınacak ürün'} eklenmedi.</p>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'check-row';
+        div.innerHTML = `
+          <label class="check-label">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheckItem('${type}', ${item.id})">
+            <span class="${item.done ? 'check-done' : ''}">${item.text}</span>
+          </label>
+          <button type="button" onclick="deleteCheckItem('${type}', ${item.id})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:12px;">Sil</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // CANLI TAKSİT & GÜN ÖDEME TAKİBİ
+    let paymentSchedules = JSON.parse(localStorage.getItem('rdx_payment_schedules_v1') || '[]');
+    let editingPaymentId = null;
+    let editingAmountPaymentId = null;
+
+    function setDefaultPaymentDate() {
+      const dateInput = document.getElementById('pay-start-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getLocalDateKey(new Date());
+      }
+    }
+
+    function togglePaymentModeFields() {
+      const mode = document.getElementById('pay-mode')?.value || 'installment';
+      const instBox = document.getElementById('installment-extra-fields');
+      const dayBox = document.getElementById('monthly-day-extra-fields');
+      if (instBox) instBox.style.display = mode === 'installment' ? 'grid' : 'none';
+      if (dayBox) dayBox.style.display = mode === 'monthly_day' ? 'block' : 'none';
+    }
+
+    function addMonthsClamped(baseDate, monthsToAdd, preferredDay = null) {
+      const targetYear = baseDate.getFullYear() + Math.floor((baseDate.getMonth() + monthsToAdd) / 12);
+      const targetMonth = ((baseDate.getMonth() + monthsToAdd) % 12 + 12) % 12;
+      const maxDayInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const desiredDay = preferredDay || baseDate.getDate();
+      const clampedDay = Math.min(desiredDay, maxDayInMonth);
+      return new Date(targetYear, targetMonth, clampedDay, 0, 0, 0, 0);
+    }
+
+    function parseIsoDateLocal(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      }
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+
+    function getDayDiffFromToday(targetDate) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      const msPerDay = 1000 * 60 * 60 * 24;
+      return Math.round((targetDate.getTime() - today.getTime()) / msPerDay);
+    }
+
+    function getNextMonthlyDayDate(monthDay, fromDate) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      const anchor = fromDate && fromDate > today ? fromDate : today;
+
+      let candidate = addMonthsClamped(anchor, 0, monthDay);
+      if (candidate < anchor) {
+        candidate = addMonthsClamped(anchor, 1, monthDay);
+      }
+      return candidate;
+    }
+
+    function startRenamePayment(id) {
+      editingPaymentId = id;
+      renderPaymentSchedules();
+      const inputEl = document.getElementById(`rename-pay-input-${id}`);
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.select();
+      }
+    }
+
+    function cancelRenamePayment() {
+      editingPaymentId = null;
+      renderPaymentSchedules();
+    }
+
+    function saveRenamePayment(id) {
+      const inputEl = document.getElementById(`rename-pay-input-${id}`);
+      if (!inputEl) return;
+      const nextTitle = inputEl.value.trim();
+      if (!nextTitle) return alert('Ödeme adı boş olamaz.');
+
+      paymentSchedules = paymentSchedules.map(item =>
+        item.id === id ? { ...item, title: nextTitle } : item
+      );
+      localStorage.setItem('rdx_payment_schedules_v1', JSON.stringify(paymentSchedules));
+      editingPaymentId = null;
+      renderPaymentSchedules();
+    }
+
+    function startEditAmountPayment(id) {
+      editingAmountPaymentId = id;
+      renderPaymentSchedules();
+      const inputEl = document.getElementById(`edit-pay-amount-input-${id}`);
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.select();
+      }
+    }
+
+    function cancelEditAmountPayment() {
+      editingAmountPaymentId = null;
+      renderPaymentSchedules();
+    }
+
+    function saveEditAmountPayment(id) {
+      const inputEl = document.getElementById(`edit-pay-amount-input-${id}`);
+      if (!inputEl) return;
+      const nextAmount = parseFloat(inputEl.value);
+      if (isNaN(nextAmount) || nextAmount <= 0) return alert('Geçerli bir tutar gir.');
+
+      paymentSchedules = paymentSchedules.map(item =>
+        item.id === id ? { ...item, amount: nextAmount } : item
+      );
+      localStorage.setItem('rdx_payment_schedules_v1', JSON.stringify(paymentSchedules));
+      editingAmountPaymentId = null;
+      renderPaymentSchedules();
+    }
+
+    function addPaymentSchedule() {
+      const title = document.getElementById('pay-title').value.trim();
+      const amount = parseFloat(document.getElementById('pay-amount').value);
+      const mode = document.getElementById('pay-mode').value;
+      const startDateStr = document.getElementById('pay-start-date').value;
+
+      if (!title) return alert('Ödeme adını gir.');
+      if (isNaN(amount) || amount <= 0) return alert('Geçerli bir tutar gir.');
+
+      if (mode === 'installment') {
+        const totalInstallments = parseInt(document.getElementById('pay-total-inst').value, 10);
+        const paidInstallments = parseInt(document.getElementById('pay-paid-inst').value, 10);
+
+        if (isNaN(totalInstallments) || totalInstallments < 1) return alert('Toplam taksit en az 1 olmalı.');
+        if (isNaN(paidInstallments) || paidInstallments < 0 || paidInstallments > totalInstallments) {
+          return alert('Ödenmiş taksit sayısı 0 ile toplam taksit sayısı arasında olmalı.');
+        }
+
+        paymentSchedules.unshift({
+          id: Date.now(),
+          title,
+          amount,
+          mode: 'installment',
+          startDate: startDateStr || getLocalDateKey(new Date()),
+          totalInstallments,
+          paidInstallments
+        });
+      } else {
+        const monthDay = parseInt(document.getElementById('pay-month-day').value, 10);
+        if (isNaN(monthDay) || monthDay < 1 || monthDay > 31) {
+          return alert('Ayın ödeme günü 1 ile 31 arasında olmalı.');
+        }
+
+        paymentSchedules.unshift({
+          id: Date.now(),
+          title,
+          amount,
+          mode: 'monthly_day',
+          monthDay,
+          nextDueDate: startDateStr || getLocalDateKey(getNextMonthlyDayDate(monthDay, null)),
+          paidCount: 0
+        });
+      }
+
+      localStorage.setItem('rdx_payment_schedules_v1', JSON.stringify(paymentSchedules));
+      document.getElementById('pay-title').value = '';
+      document.getElementById('pay-amount').value = '';
+      renderPaymentSchedules();
+    }
+
+    function confirmPaymentItem(id, addToExpenses = false) {
+      const item = paymentSchedules.find(p => p.id === id);
+      if (!item) return;
+
+      if (item.mode === 'installment') {
+        if (item.paidInstallments >= item.totalInstallments) return;
+        const currentNo = item.paidInstallments + 1;
+        item.paidInstallments = currentNo;
+
+        if (addToExpenses) {
+          recordExpenseEntry(`${item.title} (${currentNo}/${item.totalInstallments}. taksit)`, item.amount, new Date(), 'expense');
+        }
+      } else {
+        const currentDay = item.monthDay || 1;
+        const currentDue = parseIsoDateLocal(item.nextDueDate);
+        const nextDue = addMonthsClamped(currentDue, 1, currentDay);
+        item.nextDueDate = getLocalDateKey(nextDue);
+        item.paidCount = (item.paidCount || 0) + 1;
+
+        if (addToExpenses) {
+          recordExpenseEntry(`${item.title} (Ayın ${currentDay}. günü ödemesi)`, item.amount, new Date(), 'expense');
+        }
+      }
+
+      localStorage.setItem('rdx_payment_schedules_v1', JSON.stringify(paymentSchedules));
+      renderPaymentSchedules();
+    }
+
+    function deletePaymentSchedule(id) {
+      if (editingPaymentId === id) editingPaymentId = null;
+      if (editingAmountPaymentId === id) editingAmountPaymentId = null;
+      paymentSchedules = paymentSchedules.filter(p => p.id !== id);
+      localStorage.setItem('rdx_payment_schedules_v1', JSON.stringify(paymentSchedules));
+      renderPaymentSchedules();
+    }
+
+    function getTimingBadge(diffDays, isCompleted = false) {
+      if (isCompleted) {
+        return '<span class="status-badge badge-done">Tamamlandı</span>';
+      }
+      if (diffDays < 0) {
+        return `<span class="status-badge badge-urgent">${Math.abs(diffDays)} gün gecikti</span>`;
+      }
+      if (diffDays === 0) {
+        return '<span class="status-badge badge-urgent">Bugün ödeme günü!</span>';
+      }
+      if (diffDays <= 5) {
+        return `<span class="status-badge badge-soon">${diffDays} gün kaldı</span>`;
+      }
+      return `<span class="status-badge badge-ok">${diffDays} gün sonra</span>`;
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderPaymentSchedules() {
+      const container = document.getElementById('payment-list');
+      const summaryEl = document.getElementById('payment-live-summary');
+      if (!container) return;
+
+      container.innerHTML = '';
+      if (paymentSchedules.length === 0) {
+        if (summaryEl) summaryEl.textContent = 'Henüz ödeme planı yok';
+        container.innerHTML = '<p style="color:var(--text-sub); font-size:14px;">Henüz taksit veya gün ödemesi eklenmedi.</p>';
+        return;
+      }
+
+      let activeCount = 0;
+      let upcomingTotal = 0;
+
+      paymentSchedules.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'payment-item';
+        const isRenaming = editingPaymentId === item.id;
+        const isEditingAmount = editingAmountPaymentId === item.id;
+
+        const titleBlockHtml = isRenaming
+          ? `
+            <div class="inline-rename-row">
+              <input
+                type="text"
+                id="rename-pay-input-${item.id}"
+                class="inline-rename-input"
+                value="${escapeHtmlAttr(item.title)}"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveRenamePayment(${item.id}); } else if(event.key==='Escape'){ cancelRenamePayment(); }"
+              >
+              <button type="button" class="btn btn-success btn-sm" onclick="saveRenamePayment(${item.id})"><i class="fa-solid fa-check"></i> Kaydet</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="cancelRenamePayment()">İptal</button>
+            </div>
+          `
+          : `
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>${escapeHtmlAttr(item.title)}</strong>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:11px;" onclick="startRenamePayment(${item.id})">
+                <i class="fa-solid fa-pen"></i> Adı Düzenle
+              </button>
+            </div>
+          `;
+
+        const amountBlockHtml = isEditingAmount
+          ? `
+            <div class="inline-rename-row" style="justify-content: flex-end;">
+              <input
+                type="number"
+                step="any"
+                id="edit-pay-amount-input-${item.id}"
+                class="inline-rename-input"
+                style="min-width: 100px; width: 120px;"
+                value="${item.amount}"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveEditAmountPayment(${item.id}); } else if(event.key==='Escape'){ cancelEditAmountPayment(); }"
+              >
+              <button type="button" class="btn btn-success btn-sm" onclick="saveEditAmountPayment(${item.id})"><i class="fa-solid fa-check"></i></button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="cancelEditAmountPayment()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          `
+          : `
+            <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap;">
+              <div style="font-weight:700; color:var(--accent);">₺${item.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${item.mode === 'installment' ? '/ taksit' : '/ ay'}</div>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px; font-size:10px;" title="Tutarı Düzenle" onclick="startEditAmountPayment(${item.id})">
+                <i class="fa-solid fa-coins"></i> Tutar Düzenle
+              </button>
+            </div>
+          `;
+
+        if (item.mode === 'installment') {
+          const isCompleted = item.paidInstallments >= item.totalInstallments;
+          const currentInstNum = Math.min(item.paidInstallments + 1, item.totalInstallments);
+          const remainingInst = Math.max(0, item.totalInstallments - item.paidInstallments);
+          const remainingAmount = remainingInst * item.amount;
+          const startBase = parseIsoDateLocal(item.startDate);
+          const dueDate = addMonthsClamped(startBase, item.paidInstallments);
+          const diffDays = getDayDiffFromToday(dueDate);
+          const dueStr = dueDate.toLocaleDateString('tr-TR');
+
+          if (!isCompleted) {
+            activeCount += 1;
+            upcomingTotal += item.amount;
+          }
+
+          div.innerHTML = `
+            <div style="flex:1; min-width:240px;">
+              <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                ${titleBlockHtml}
+                ${getTimingBadge(diffDays, isCompleted)}
+              </div>
+              <div class="log-meta">
+                ${isCompleted
+                  ? `Tüm taksitler tamamlandı (${item.totalInstallments}/${item.totalInstallments})`
+                  : `Sıradaki Taksit: <strong>${currentInstNum}. / ${item.totalInstallments}</strong> · Tarih: <strong>${dueStr}</strong> · Kalan: ₺${remainingAmount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                }
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="margin-bottom:6px;">${amountBlockHtml}</div>
+              <div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">
+                ${!isCompleted ? `
+                  <button type="button" class="btn btn-success btn-sm" onclick="confirmPaymentItem(${item.id}, false)">Taksit Öde</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="confirmPaymentItem(${item.id}, true)">Öde & Harcamaya İşle</button>
+                ` : ''}
+                <button type="button" onclick="deletePaymentSchedule(${item.id})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:12px; padding:4px;">Sil</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const dueDate = parseIsoDateLocal(item.nextDueDate);
+          const diffDays = getDayDiffFromToday(dueDate);
+          const dueStr = dueDate.toLocaleDateString('tr-TR');
+          activeCount += 1;
+          upcomingTotal += item.amount;
+
+          div.innerHTML = `
+            <div style="flex:1; min-width:240px;">
+              <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                ${titleBlockHtml}
+                ${getTimingBadge(diffDays, false)}
+              </div>
+              <div class="log-meta">
+                Her ayın <strong>${item.monthDay}. günü</strong> · Sıradaki Tarih: <strong>${dueStr}</strong> · Onaylanan: ${item.paidCount || 0} kez
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="margin-bottom:6px;">${amountBlockHtml}</div>
+              <div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">
+                <button type="button" class="btn btn-success btn-sm" onclick="confirmPaymentItem(${item.id}, false)">Ödemeyi Onayla</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="confirmPaymentItem(${item.id}, true)">Onayla & Harcamaya İşle</button>
+                <button type="button" onclick="deletePaymentSchedule(${item.id})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:12px; padding:4px;">Sil</button>
+              </div>
+            </div>
+          `;
+        }
+
+        container.appendChild(div);
+      });
+
+      if (summaryEl) {
+        summaryEl.textContent = `${activeCount} aktif ödeme · Sıradaki taksit/gün toplamı: ₺${upcomingTotal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+    }
+
+    // HESAP MAKİNESİ
+    let calcCurrent = '0';
+    let calcPrevious = '';
+    let calcOperator = null;
+    let calcResetNext = false;
+
+    function updateCalcScreen() {
+      const valEl = document.getElementById('calc-val');
+      const exprEl = document.getElementById('calc-expr');
+      if (!valEl || !exprEl) return;
+      valEl.textContent = calcCurrent;
+      const opSymbol = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+      exprEl.textContent = calcOperator ? `${calcPrevious} ${opSymbol[calcOperator] || calcOperator}` : '';
+    }
+
+    function calcClear() {
+      calcCurrent = '0';
+      calcPrevious = '';
+      calcOperator = null;
+      calcResetNext = false;
+      updateCalcScreen();
+    }
+
+    function calcBackspace() {
+      if (calcResetNext) {
+        calcCurrent = '0';
+        calcResetNext = false;
+      } else if (calcCurrent.length > 1) {
+        calcCurrent = calcCurrent.slice(0, -1);
+      } else {
+        calcCurrent = '0';
+      }
+      updateCalcScreen();
+    }
+
+    function calcAppend(token) {
+      if (['+', '-', '*', '/'].includes(token)) {
+        if (calcOperator && !calcResetNext) {
+          calcEvaluate(true);
+        }
+        calcPrevious = calcCurrent;
+        calcOperator = token;
+        calcResetNext = true;
+        updateCalcScreen();
+        return;
+      }
+
+      if (token === '%') {
+        const num = parseFloat(calcCurrent);
+        if (!isNaN(num)) {
+          calcCurrent = String(parseFloat((num / 100).toFixed(8)));
+          updateCalcScreen();
+        }
+        return;
+      }
+
+      if (calcResetNext) {
+        calcCurrent = token === '.' ? '0.' : token;
+        calcResetNext = false;
+      } else if (token === '.') {
+        if (!calcCurrent.includes('.')) calcCurrent += '.';
+      } else {
+        calcCurrent = calcCurrent === '0' ? token : calcCurrent + token;
+      }
+      updateCalcScreen();
+    }
+
+    function calcEvaluate(keepOperator = false) {
+      if (!calcOperator || calcPrevious === '') return;
+      const a = parseFloat(calcPrevious);
+      const b = parseFloat(calcCurrent);
+      if (isNaN(a) || isNaN(b)) return;
+
+      let res = 0;
+      if (calcOperator === '+') res = a + b;
+      else if (calcOperator === '-') res = a - b;
+      else if (calcOperator === '*') res = a * b;
+      else if (calcOperator === '/') res = b === 0 ? 0 : a / b;
+
+      calcCurrent = String(parseFloat(res.toFixed(8)));
+      if (!keepOperator) {
+        calcPrevious = '';
+        calcOperator = null;
+        calcResetNext = true;
+      }
+      updateCalcScreen();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const financeActive = document.getElementById('module-finance')?.classList.contains('active');
+      const activeTag = document.activeElement?.tagName;
+      if (!financeActive || ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
+
+      if ((e.key >= '0' && e.key <= '9') || e.key === '.') calcAppend(e.key);
+      else if (['+', '-', '*', '/'].includes(e.key)) calcAppend(e.key);
+      else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcEvaluate(); }
+      else if (e.key === 'Backspace') calcBackspace();
+      else if (e.key === 'Escape') calcClear();
+    });
+
+    // İlk Çalıştırma
+    renderDailyQuote();
+    renderWorkoutDays();
+    renderWorkoutDayDetail();
+    renderStudyDays();
+    renderStudyDayDetail();
+    setDefaultFinanceDate();
+    setDefaultPaymentDate();
+    togglePaymentModeFields();
+    applyChartVisibility();
+    renderDiaries();
+    fetchLiveRates(false);
+    updateTimerDisplay();
+    renderTimerLogs();
+    renderExpenses();
+    renderCheckList('todo');
+    renderCheckList('buy');
+    renderPaymentSchedules();
+    updateCalcScreen();
+  </script>
+</body>
+</html>
